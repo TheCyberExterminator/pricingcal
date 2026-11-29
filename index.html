@@ -155,6 +155,12 @@
   .row .sub{display:block;font-size:13px;color:var(--muted)}
   .addon{margin-top:12px}
   .addon .chip .tag{display:inline-block;margin-left:6px;font-size:11px;background:var(--low);color:#fff;border-radius:6px;padding:1px 6px;font-weight:800;vertical-align:middle}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:10px}
+  .tabs button{appearance:none;border:0;background:transparent;border-radius:10px;min-height:44px;font-size:15px;font-weight:700;color:var(--muted)}
+  .tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  textarea{display:block;width:100%;min-height:300px;font:inherit;font-size:15px;line-height:1.45;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card);color:var(--ink);resize:vertical;-webkit-user-select:text;user-select:text}
+  textarea:focus{outline:none;border-color:var(--go)}
+  .msgbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:14px;color:var(--muted)}
   .share{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
   .share a,.share button{appearance:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:54px;border-radius:14px;border:0;text-decoration:none;font-size:16px;font-weight:700;color:#fff}
   .share .c{background:var(--brand-2)} .share .x{background:#2563eb} .share .w{background:#1fa855}
@@ -211,6 +217,14 @@
   <section class="card" id="quoteCard">
     <div class="step"><span class="num">$</span><h2>Quote</h2></div>
     <div id="out"></div>
+  </section>
+
+  <section class="card" id="msgCard" hidden>
+    <div class="step"><span class="num">✉</span><h2>Message to the customer</h2></div>
+    <div class="tabs"><button type="button" data-msg="quote" class="on">Quote</button><button type="button" data-msg="reminder">Day-before reminder</button></div>
+    <textarea id="msg" aria-label="Message to the customer"></textarea>
+    <div class="msgbar"><span id="msgNote">You can edit it before sending.</span><button type="button" class="chip" data-act="msgReset" id="msgReset" hidden>↻ Update</button></div>
+    <div class="share"><button type="button" class="c" data-act="copy">📋 Copy</button><button type="button" class="x" data-act="sms">💬 Text</button><button type="button" class="w" data-act="wa">WhatsApp</button></div>
   </section>
 
   <section class="card">
@@ -277,9 +291,77 @@
   var CITY_KMH = 35, OPEN_KMH = 65, CITY_KM = 10, PEAK = 1.5;
   // German cockroach always needs a follow-up visit. When it's booked with general pest,
   // the job is charged at the general pest price only (German cockroach is included).
-  var FOLLOWUP_TEXT = "Follow-up visit in 2–3 weeks";
+  var FOLLOWUP_TEXT = "Follow-up visit in 10–14 days";
   var FOLLOWUP_FEE = 0;           // 0 = follow-up included in the price; set a $ amount to charge it
   var BUSINESS = "Pestable";
+  var PHONE = "0404 319 117";
+
+  /* ---------- customer messages: edit the wording here ---------- */
+  // {price} is replaced with the price picked. "house" is used for houses, granny flats
+  // and when no property is picked; "unit" when Unit is picked.
+  var MSG = {
+    intro: "Hi there! 😊 Just a quick summary of what we discussed.",
+    general: {
+      house: { title:"Pest Control Treatment", items:[
+        "Inside treatment – all internal areas, including bathroom & laundry drains",
+        "Cockroach treatment – gel treatment + 2 complimentary cockroach traps placed behind the fridge/dishwasher",
+        "Roof void & subfloor – treated with pest-control dust where accessible",
+        "Full outside treatment – garage, sheds, pool surrounds, fence lines, gardens, decks & the entire perimeter of the home"]},
+      unit: { title:"Pest Control Treatment", items:[
+        "Full inside treatment – all internal areas, including bathroom & laundry drains",
+        "Cockroach treatment – gel treatment + 2 complimentary cockroach traps placed behind the fridge/dishwasher",
+        "Balcony/outdoor areas treated where applicable"]}
+    },
+    german_cockroach: {
+      house: { title:"German Cockroach Treatment – House", perVisit:true, items:[
+        "Full internal treatment – Kitchen, bathroom, laundry, cupboards, skirting boards and other affected areas.",
+        "German cockroach treatment – Professional gel bait application and targeted treatment of cockroach hiding spots.",
+        "2 complimentary cockroach traps – Placed behind the fridge/dishwasher to help monitor activity.",
+        "Outside areas – Treated where applicable."]},
+      unit: { title:"German Cockroach Treatment – Unit", perVisit:true, items:[
+        "Full internal treatment – Kitchen, bathroom, laundry, cupboards, skirting boards and other affected areas.",
+        "German cockroach treatment – Professional gel bait application and targeted treatment of cockroach hiding spots.",
+        "2 complimentary cockroach traps – Placed behind the fridge/dishwasher to help monitor activity.",
+        "Balcony/outdoor areas – Treated where applicable."]},
+      alone: "⚠️ Important: German cockroaches require 2 treatments, approximately 10–14 days apart, to effectively break their breeding cycle. Each treatment is charged separately at {price}.",
+      // used when German cockroach is booked with general pest (priced as general pest only)
+      withGeneralItem: "German cockroach treatment – Professional gel bait application and targeted treatment of cockroach hiding spots (included).",
+      withGeneral: "⚠️ Important: German cockroaches require 2 treatments, approximately 10–14 days apart, to effectively break their breeding cycle. Your follow-up visit is included."
+    },
+    end_of_lease: {
+      house: { title:"End of Lease Pest Control (incl. flea treatment)", items:[
+        "Full inside flea & pest treatment – carpets, floorboards, skirting boards, bedrooms & living areas",
+        "Kitchen, bathroom & laundry – including drains and cupboards",
+        "Outside treatment – lawn, gardens, garage & the perimeter of the home",
+        "Paid receipt / pest control certificate to give to your real estate agent or landlord"]},
+      unit: { title:"End of Lease Pest Control (incl. flea treatment)", items:[
+        "Full inside flea & pest treatment – carpets, floorboards, skirting boards, bedrooms & living areas",
+        "Kitchen, bathroom & laundry – including drains and cupboards",
+        "Balcony/outdoor areas treated where applicable",
+        "Paid receipt / pest control certificate to give to your real estate agent or landlord"]},
+      note: "📋 Tip: best booked once the property is empty and cleaned. Please vacuum the carpets before we arrive."
+    },
+    rodents: { all: { title:"Rodent Treatment (rats & mice)", items:[
+        "Inspection for activity, droppings & entry points",
+        "Lockable, tamper-resistant bait stations placed in key areas – roof void, subfloor & garage where accessible",
+        "Advice on entry points to help keep them out"]},
+      note: "Activity usually drops within 1–2 weeks as the bait takes effect." },
+    bed_bugs: { all: { title:"Bed Bug Treatment", items:[
+        "Beds, mattresses, bed frames & bedheads treated",
+        "Skirting boards, carpet edges, furniture & cracks in the affected rooms"]},
+      note: "⚠️ Bed bugs often need a follow-up treatment 10–14 days later to catch newly hatched bugs. We'll confirm after the first visit." },
+    commercial: { all: { title:"Commercial Pest Control", items:[
+        "Treatment of all internal areas, including kitchens, storerooms & drains",
+        "Outside perimeter treated where applicable",
+        "Service report provided for your records"]} },
+    other: { all: { title:"Pest Treatment", items:[] } },
+    travel: "🚐 Travel / call-out — {price}",
+    rating: { house:"⭐ We’re one of Sydney’s highest-rated pest control companies, so you can book with confidence.", unit:"⭐ One of Sydney’s highest-rated pest control companies!" },
+    cta: { house:"If you’d like to go ahead, just reply with your preferred day and I can check availability for you.", unit:"If you’d like to go ahead, just reply with your preferred day and we’ll check availability for you." },
+    signoff: "📞 PESTABLE | {phone}",
+    reminder: "Hello, this is a friendly reminder that your scheduled pest control service is tomorrow. To ensure the most effective treatment, please consider the following preparation tips:\n\nPets: Secure pets in a safe, designated area away from treated areas. Ensure pet food and water are stored away.\nAccess: Ensure our technicians have easy access to all areas, and that the driveway is available for our technicians to park the pest control vehicle.\n\nIMPORTANT NOTICE ⚠️\n\nPlease refrain from being present inside the property or attempting to re-enter during and after the treatment, as pesticides will be applied. Your safety is our priority.\n\nFollowing the pest control treatment, your property must remain vacant for TWO HOURS to allow the chemicals to dry. Only after this period is it safe to re-enter. ⚠️\n\nThank you for your cooperation. If you have any questions or need assistance, feel free to reach out. We look forward to providing you with an effective pest control service.\n\n📞 PESTABLE | {phone}"
+  };
+  /* ---------------------------------------------------------------- */
   /* ================================================================ */
 
   // [suburb, postcode, lat, lng] for Sydney, Central Coast and Illawarra
@@ -447,19 +529,47 @@
     if(t){ fuelAdd=Math.max(5,Math.ceil(t.fuel/5)*5); add=st.addon==="fuel"?fuelAdd:(FLAT_ADDONS.indexOf(+st.addon)>=0?+st.addon:0); }
     return {lo:lo,hi:hi,job:job,missing:missing,ranged:ranged,t:t,add:add,fuelAdd:fuelAdd,total:job+add};
   }
+  function fill(t,price){ return t.replace("{price}",money(price)).replace("{phone}",PHONE); }
   function quoteText(T){
-    var L=[BUSINESS+" quote"]; if(st.picked) L.push(st.picked[0]+" "+st.picked[1]);
-    st.services.forEach(function(id){ L.push("- "+svc(id).name+(id==="general"&&prop()?" ("+prop().name+")":"")+": "+(included(id)?"included":money(priceOf(id)))); });
-    if(needsFollowUp()) L.push("- "+FOLLOWUP_TEXT+": "+(FOLLOWUP_FEE?money(FOLLOWUP_FEE):"included"));
-    if(T.add>0) L.push("- Travel: "+money(T.add));
-    L.push("Total: "+money(T.total)); return L.join("\n");
+    var isUnit = st.property==="unit", kind = isUnit ? "unit" : "house";
+    var L=[MSG.intro], hasGeneral=st.services.indexOf("general")>=0, lines=0;
+    st.services.forEach(function(id){
+      var m=MSG[id]||MSG.other, block=m[kind]||m.all, v=priceOf(id);
+      if(included(id)) return;                       // folded into the general pest block below
+      var title = id==="other" ? svc(id).name+" treatment" : block.title;
+      L.push(""); lines++;
+      L.push(title+(block.perVisit?" | "+(v?money(v):"price to confirm")+" per visit":" — "+(v?money(v):"price to confirm")));
+      var items=block.items.slice();
+      if(id==="general" && needsFollowUp() && !st.gcSeparate) items.push(MSG.german_cockroach.withGeneralItem);
+      if(items.length){ L.push(""); L.push("Your treatment includes:"); L.push(""); items.forEach(function(x){ L.push("✅ "+x); }); }
+      if(id==="german_cockroach"){ L.push(""); L.push(fill(MSG.german_cockroach.alone, v)); }
+      if(id==="general" && needsFollowUp() && !st.gcSeparate){ L.push(""); L.push(MSG.german_cockroach.withGeneral); }
+      if(m.note){ L.push(""); L.push(m.note); }
+    });
+    if(T.add>0){ L.push(""); L.push(fill(MSG.travel, T.add)); lines++; }
+    if(lines>1 && T.total>0){ L.push(""); L.push("💰 Total: "+money(T.total)+(st.services.indexOf("german_cockroach")>=0&&st.gcSeparate||(!hasGeneral&&st.services.indexOf("german_cockroach")>=0)?" (first visit)":"")); }
+    L.push(""); L.push(MSG.rating[kind]);
+    L.push(""); L.push(MSG.cta[kind]);
+    L.push(""); L.push(fill(MSG.signoff,0));
+    return L.join("\n");
+  }
+  var msgMode="quote", msgEdited=false, msgLast="";
+  function currentMsg(){ return msgMode==="reminder" ? fill(MSG.reminder,0) : quoteText(totals()); }
+  function renderMsg(force){
+    var card=$("msgCard"), ta=$("msg"); card.hidden = msgMode==="quote" && totals().job<=0;
+    each("[data-msg]",function(b){b.classList.toggle("on",b.dataset.msg===msgMode);});
+    var gen=currentMsg();
+    if(force || !msgEdited){ if(ta.value!==gen) ta.value=gen; msgEdited=false; }
+    $("msgReset").hidden = !(msgEdited && gen!==msgLast);
+    $("msgNote").textContent = msgEdited ? (gen!==msgLast ? "Prices changed since you edited." : "Edited.") : "You can edit it before sending.";
+    if(!msgEdited) msgLast=gen;
   }
 
   function renderResult(){
     var T=totals(), t=T.t, h="";
     if(T.job>0){
       h+='<div class="hero"><div class="t">Quote the customer</div><div class="v">'+money(T.total)+'</div>'+
-         '<div class="s">'+(T.add?money(T.job)+' job + '+money(T.add)+' travel':'Job price')+(t?' · '+money(T.total-t.fuel,true)+' left after diesel':'')+'</div></div>';
+         '<div class="s">'+(st.services.length===1&&st.services[0]==="german_cockroach"?'per visit · 2 visits = '+money(T.job*2)+' · ':'')+(T.add?money(T.job)+' job + '+money(T.add)+' travel':'Job price')+(t?' · '+money(T.total-t.fuel,true)+' left after diesel':'')+'</div></div>';
     } else {
       h+='<div class="hero empty"><div class="v">'+(st.services.length?'Set a price for each service':'Pick the suburb and the pest')+'</div></div>';
     }
@@ -490,12 +600,12 @@
         (t?'<div class="row"><span>⛽ Diesel '+(vehicle.returnTrip!==false?'there and back':'one way')+'<span class="sub">'+Math.round(t.km)+' km at '+t.lp+' L/100 · $'+t.dp.toFixed(2)+'/L</span></span><b>−'+money(t.fuel,true)+'</b></div>':'')+'</div>';
     }
     if(T.job>0){
-      var msg=quoteText(T);
-      h+='<div class="share"><button type="button" class="c" data-act="copy">📋 Copy</button><a class="x" href="sms:?&body='+encodeURIComponent(msg)+'">💬 Text</a><a class="w" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">WhatsApp</a></div>';
+      h+='<button type="button" class="chip" data-act="toMsg" style="width:100%;margin-top:12px;font-weight:700">✉ Send this quote to the customer ↓</button>';
     }
     if(T.missing.length) h+='<p class="note">Type a price for: '+esc(T.missing.join(", "))+'.</p>';
     if(t) h+='<p class="note">Distance: straight line to the suburb centre +30% for roads. Drive time is a guide, not a GPS route.</p>';
     $("out").innerHTML=h;
+    renderMsg();
 
     $("barL").innerHTML = '<b>'+(st.picked?'📍 '+esc(st.picked[0])+(t?' · '+Math.round(t.oneWayKm)+' km · '+mins(t.drive):''):'No suburb yet')+'</b>'+
       (T.ranged?'Range '+money(T.lo)+(T.hi!==T.lo?'–'+money(T.hi):''):(st.services.length?'':'Tap the pest'))+(t?' · ⛽ '+money(t.fuel):'');
@@ -537,11 +647,15 @@
     } else if(d.act==="clearPlace"){ st.picked=null; st.postcode=""; st.suburb=""; render(); $("post").focus();
     } else if(d.act==="toQuote"){ $("quoteCard").scrollIntoView({behavior:"smooth",block:"start"});
     } else if(d.act==="copy"){
-      var txt=quoteText(totals());
-      (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){toast("Quote copied");},function(){
-        var ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select();
-        try{document.execCommand("copy");toast("Quote copied");}catch(x){toast("Couldn't copy");} ta.remove(); });
-    } else if(b.id==="resetAll"){ st=fresh(); render(); window.scrollTo({top:0,behavior:"smooth"});
+      var txt=$("msg").value;
+      (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){toast("Message copied");},function(){
+        var ta=$("msg"); ta.select(); try{document.execCommand("copy");toast("Message copied");}catch(x){toast("Couldn't copy");} });
+    } else if(d.act==="sms"){ location.href="sms:?&body="+encodeURIComponent($("msg").value);
+    } else if(d.act==="wa"){ window.open("https://wa.me/?text="+encodeURIComponent($("msg").value),"_blank");
+    } else if(d.msg){ msgMode=d.msg; msgEdited=false; renderMsg(true);
+    } else if(d.act==="msgReset"){ msgEdited=false; renderMsg(true);
+    } else if(d.act==="toMsg"){ $("msgCard").scrollIntoView({behavior:"smooth",block:"start"});
+    } else if(b.id==="resetAll"){ st=fresh(); msgMode="quote"; msgEdited=false; render(); window.scrollTo({top:0,behavior:"smooth"});
     } else if(b.id==="resetCar"){ vehicle=Object.assign({},VEHICLE_DEFAULTS); origin={mode:"base",here:null}; saveCar(); $("diesel").value=vehicle.dieselPerLitre; render(); }
   });
 
@@ -561,6 +675,7 @@
     } else if(d.price){
       var v2=el.value.replace(/\D/g,""); if(v2!==el.value) el.value=v2;
       st.price[d.price]=v2; updateSvc(d.price);
+    } else if(el.id==="msg"){ msgEdited=true; renderMsg();
     } else if(el.id==="diesel"){
       var dv=el.value.replace(/[^0-9.]/g,""); if(dv!==el.value) el.value=dv;
       vehicle.dieselPerLitre=dv; saveCar(); renderPlace(); renderResult();

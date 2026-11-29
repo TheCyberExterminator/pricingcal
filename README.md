@@ -13,6 +13,8 @@ It matches the Price check page in the Pest CRM (same prices, postcode lookup an
 
 **General pest + German cockroach:** priced as general pest only, with German cockroach included. A follow-up visit in 2–3 weeks is flagged on the quote and in the message to the customer. **Charge it separately instead** switches back to two prices. `FOLLOWUP_FEE` (default $0) sets a charge for the follow-up.
 
+**Customer message:** the message card under the quote builds a ready-to-send message from the services and prices picked. There are versions for general pest (house or unit), German cockroach, end of lease, rodents, bed bugs and commercial, plus a **Day-before reminder** tab. The tech can edit the text, then tap **Copy**, **Text** or **WhatsApp**. Change the wording in the `MSG` block in `index.html`.
+
 The total stays pinned at the bottom of the screen the whole time.
 
 ## Settings (top of the `<script>` in index.html)
