@@ -56,7 +56,11 @@
   .prop b{font-size:22px;margin-top:2px}
   .prop.on{border-color:var(--go);background:var(--go);color:#fff}
   .prop.on small{color:#e7f6ec}
-  .kinds{margin-top:12px}
+  .jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .job{appearance:none;border:2px solid var(--line);background:var(--chip);border-radius:14px;padding:8px 4px;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;font-weight:700;line-height:1.15;text-align:center}
+  .job .ic{font-size:24px;line-height:1}
+  .job.on{border-color:var(--brand);background:var(--brand);color:#fff}
+  .sublbl{display:block;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 8px}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chip{appearance:none;border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:8px 14px;font-size:15px;min-height:44px}
   .chip small{color:var(--muted)}
@@ -151,9 +155,11 @@
 
 <main>
   <section class="card">
-    <div class="step" id="stepProp"><span class="num">1</span><h2>Property</h2></div>
+    <div class="step" id="stepProp"><span class="num">1</span><h2>Job and property</h2></div>
+    <span class="sublbl">What's the job?</span>
+    <div class="jobs" id="kinds"></div>
+    <span class="sublbl">Property</span>
     <div class="props" id="props"></div>
-    <div class="chips kinds" id="kinds"></div>
   </section>
 
   <section class="card">
@@ -204,19 +210,22 @@
   "use strict";
 
   /* ================= PRICES & SETTINGS: edit here ================= */
-  // Base rate for each property button. The slider goes from base - DOWN to base + UP.
+  // Property buttons. Villas and townhouses are priced as single storey.
   var PROPERTY = [
-    {id:"unit",   ic:"🏢", name:"Unit",          also:"Apartment",         base:150},
-    {id:"single", ic:"🏠", name:"Single storey", also:"Villa · Townhouse", base:250},
-    {id:"double", ic:"🏘️", name:"Double storey", also:"",                  base:300}
+    {id:"unit",   ic:"🏢", name:"Unit",          also:"Apartment"},
+    {id:"single", ic:"🏠", name:"Single storey", also:"Villa · Townhouse"},
+    {id:"double", ic:"🏘️", name:"Double storey", also:""}
   ];
-  var DOWN = 50, UP = 100, STEP = 5;
-  // Job type: only changes the message sent to the customer, not the price.
+  // Job types and their BASE RATE for each property.
   var KINDS = [
-    {id:"general", name:"General pest"},
-    {id:"german",  name:"German cockroach"},
-    {id:"eol",     name:"End of lease"}
+    {id:"general", ic:"🏠", name:"General pest",     price:{unit:150, single:250, double:300}},
+    {id:"german",  ic:"🪳", name:"German cockroach", price:{unit:150, single:250, double:300}},
+    {id:"rodents", ic:"🐀", name:"Rodents",          price:{unit:150, single:199, double:250}},
+    {id:"flea",    ic:"🐾", name:"Fleas",            price:{unit:150, single:150, double:150}},
+    {id:"eol",     ic:"🔑", name:"End of lease",     price:{unit:150, single:150, double:150}}
   ];
+  // The slider goes from base - DOWN to base + UP.
+  var DOWN = 50, UP = 100, STEP = 5;
   var BASE = {name:"Potts Hill", lat:-33.8854, lng:151.0219};
   var VEHICLE_DEFAULTS = {litresPer100:11, dieselPerLitre:2.38, returnTrip:true};
   var ROAD_FACTOR = 1.3, FUEL_ROUND = 5;
@@ -264,6 +273,28 @@
         "Paid receipt / pest control certificate to give to your real estate agent or landlord"]},
       note: "📋 Tip: best booked once the property is empty and cleaned. Please vacuum the carpets before we arrive."
     },
+    rodents: {
+      house: { title:"Rodent Treatment (rats & mice) — {price}", items:[
+        "Inspection for activity, droppings & entry points",
+        "Lockable, tamper-resistant bait stations placed in key areas – roof void, subfloor & garage where accessible",
+        "Advice on entry points to help keep them out"]},
+      unit: { title:"Rodent Treatment (rats & mice) — {price}", items:[
+        "Inspection for activity, droppings & entry points",
+        "Lockable, tamper-resistant bait stations placed in key areas inside the unit and on the balcony where applicable",
+        "Advice on entry points to help keep them out"]},
+      note: "Activity usually drops within 1–2 weeks as the bait takes effect."
+    },
+    flea: {
+      house: { title:"Flea Treatment — {price}", items:[
+        "Full inside flea treatment – carpets, rugs, floorboards, skirting boards & bedrooms",
+        "Pet sleeping areas treated",
+        "Outside treatment – lawns, gardens, under decks & pet areas"]},
+      unit: { title:"Flea Treatment — {price}", items:[
+        "Full inside flea treatment – carpets, rugs, floorboards, skirting boards & bedrooms",
+        "Pet sleeping areas treated",
+        "Balcony treated where applicable"]},
+      note: "📋 Tip: please vacuum the carpets before we arrive, and treat your pets for fleas at the same time for the best result."
+    },
     rating: { house:"⭐ We’re one of Sydney’s highest-rated pest control companies, so you can book with confidence.", unit:"⭐ One of Sydney’s highest-rated pest control companies!" },
     cta: { house:"If you’d like to go ahead, just reply with your preferred day and I can check availability for you.", unit:"If you’d like to go ahead, just reply with your preferred day and we’ll check availability for you." },
     signoff: "📞 PESTABLE | {phone}",
@@ -290,7 +321,9 @@
     return "$"+r.toLocaleString("en-AU",{minimumFractionDigits:(cents||!whole)?2:0,maximumFractionDigits:2}); }
   function mins(m){ m=Math.max(5,Math.round(m/5)*5); return m<60 ? m+" min" : Math.floor(m/60)+"h "+(m%60?m%60+"m":""); }
   function prop(){ for(var i=0;i<PROPERTY.length;i++) if(PROPERTY[i].id===st.property) return PROPERTY[i]; return null; }
-  function price(){ var p=prop(); return !p ? 0 : (st.price==null ? p.base : st.price); }
+  function kind(){ for(var i=0;i<KINDS.length;i++) if(KINDS[i].id===st.kind) return KINDS[i]; return KINDS[0]; }
+  function baseOf(pid){ return kind().price[pid||st.property]; }
+  function price(){ var p=prop(); return !p ? 0 : (st.price==null ? baseOf() : st.price); }
 
   /* ---------- travel and fuel ---------- */
   function straightKm(a,b){ var rad=function(d){return d*Math.PI/180;}, dLat=rad(b.lat-a.lat), dLng=rad(b.lng-a.lng);
@@ -314,8 +347,8 @@
 
   /* ---------- render ---------- */
   function renderProps(){
-    $("props").innerHTML = PROPERTY.map(function(p){return '<button type="button" class="prop '+(st.property===p.id?"on":"")+'" data-prop="'+p.id+'" aria-pressed="'+(st.property===p.id)+'"><span class="ic">'+p.ic+'</span>'+esc(p.name)+(p.also?'<small>'+esc(p.also)+'</small>':'<small>&nbsp;</small>')+'<b>'+money(p.base)+'</b></button>';}).join("");
-    $("kinds").innerHTML = KINDS.map(function(k){return '<button type="button" class="chip '+(st.kind===k.id?"on":"")+'" data-kind="'+k.id+'">'+esc(k.name)+'</button>';}).join("");
+    $("kinds").innerHTML = KINDS.map(function(k){return '<button type="button" class="job '+(st.kind===k.id?"on":"")+'" data-kind="'+k.id+'" aria-pressed="'+(st.kind===k.id)+'"><span class="ic">'+k.ic+'</span>'+esc(k.name)+'</button>';}).join("");
+    $("props").innerHTML = PROPERTY.map(function(p){return '<button type="button" class="prop '+(st.property===p.id?"on":"")+'" data-prop="'+p.id+'" aria-pressed="'+(st.property===p.id)+'"><span class="ic">'+p.ic+'</span>'+esc(p.name)+(p.also?'<small>'+esc(p.also)+'</small>':'<small>&nbsp;</small>')+'<b>'+money(baseOf(p.id))+'</b></button>';}).join("");
     $("stepProp").classList.toggle("done",!!st.property);
   }
 
@@ -345,20 +378,20 @@
     var p=prop(), box=$("priceBox");
     $("stepPrice").classList.toggle("done",!!p);
     if(!p){ box.innerHTML='<div class="empty">Tap the property above</div>'; return; }
-    var lo=p.base-DOWN, hi=p.base+UP, bf=DOWN/(DOWN+UP);
+    var base=baseOf(), lo=Math.max(0,base-DOWN), hi=base+UP, bf=(base-lo)/(hi-lo);
     box.innerHTML =
       '<div class="price" id="priceShow"></div>'+
       '<div class="slider" id="slider"><div class="in" style="--b:'+(bf*100)+'%"><div class="track"></div>'+
         '<span class="basemark" style="left:calc(22px + (100% - 44px) * '+bf+')"></span>'+
         '<input type="range" id="range" min="'+lo+'" max="'+hi+'" step="'+STEP+'" value="'+price()+'" aria-label="Price"></div></div>'+
-      '<div class="ends"><span>'+money(lo)+'</span><span>Base <b>'+money(p.base)+'</b></span><span>'+money(hi)+'</span></div>'+
-      '<div class="nudge"><button type="button" data-nudge="-'+STEP+'">−$'+STEP+'</button><button type="button" class="reset" data-act="toBase">Back to '+money(p.base)+'</button><button type="button" data-nudge="'+STEP+'">+$'+STEP+'</button></div>';
+      '<div class="ends"><span>'+money(lo)+'</span><span>Base <b>'+money(base)+'</b></span><span>'+money(hi)+'</span></div>'+
+      '<div class="nudge"><button type="button" data-nudge="-'+STEP+'">−$'+STEP+'</button><button type="button" class="reset" data-act="toBase">Back to '+money(base)+'</button><button type="button" data-nudge="'+STEP+'">+$'+STEP+'</button></div>';
     updatePrice();
   }
   // Update the price display without rebuilding the slider (keeps dragging smooth).
   function updatePrice(){
     var p=prop(); if(!p || !$("priceShow")) return;
-    var v=price(), z=zone(v,p.base), d=v-p.base, show=$("priceShow");
+    var v=price(), z=zone(v,baseOf()), d=v-baseOf(), show=$("priceShow");
     show.className="price z-"+z.k;
     show.innerHTML='<span class="zone">'+z.name+'</span><div class="val">'+money(v)+'</div><div class="diff">'+(d?(d>0?"+":"−")+money(Math.abs(d))+" on the base rate":"&nbsp;")+'</div>';
     var r=$("range"); if(+r.value!==v) r.value=Math.max(+r.min,Math.min(+r.max,v));
@@ -379,7 +412,7 @@
         '</div>';
     }
     $("out").innerHTML=h;
-    $("barL").innerHTML='<b>'+(prop()?esc(prop().name):'Tap the property')+'</b>'+
+    $("barL").innerHTML='<b>'+esc(kind().name)+(prop()?' · '+esc(prop().name):'')+'</b>'+
       (st.picked?'📍 '+esc(st.picked[0])+(T.fuel?' · +'+money(T.fuel)+' fuel':''):'No suburb yet');
     $("barBtn").innerHTML='<small>QUOTE</small>'+(T.total?money(T.total):'$—');
     renderMsg();
@@ -427,7 +460,7 @@
   document.addEventListener("click",function(e){
     var b=e.target.closest("button"); if(!b) return; var d=b.dataset;
     if(d.prop){ st.property=d.prop; st.price=null; render(); }
-    else if(d.kind){ st.kind=d.kind; renderProps(); renderMsg(); }
+    else if(d.kind){ st.kind=d.kind; st.price=null; render(); }
     else if(d.nudge){ setPrice(price()+Number(d.nudge)); }
     else if(d.act==="toBase"){ st.price=null; updatePrice(); }
     else if(d.act==="fuel"){ st.fuelOn=!st.fuelOn; renderResult(); }
@@ -474,7 +507,7 @@
   function slideTo(x){
     var r=$("range"), b=r.getBoundingClientRect(), thumb=44;
     var f=Math.max(0,Math.min(1,(x-b.left-thumb/2)/(b.width-thumb)));
-    var lo=+r.min, hi=+r.max, v=Math.round((lo+f*(hi-lo))/STEP)*STEP;
+    var lo=+r.min, hi=+r.max, v=lo+Math.round(f*(hi-lo)/STEP)*STEP;
     if(v!==price()) setPrice(v);
   }
   document.addEventListener("pointerdown",function(e){ if(!e.target.closest("#slider")) return; drag=e.pointerId; try{$("slider").setPointerCapture(e.pointerId);}catch(x){} slideTo(e.clientX); });
