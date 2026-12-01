@@ -12,24 +12,19 @@
 <meta name="format-detection" content="telephone=no">
 <style>
   :root{
-    --bg:#eef2f7; --card:#ffffff; --ink:#102a43; --muted:#5a6b7f; --line:#d8e0ea; --chip:#f6f8fb;
+    --bg:#eef2f7; --card:#fff; --ink:#102a43; --muted:#5a6b7f; --line:#d8e0ea; --chip:#f6f8fb;
     --brand:#0f2a44; --brand-2:#163a5c;
-    --go:#16a34a; --go-ink:#ffffff; --go-soft:#e7f6ec;
+    --go:#16a34a; --go-soft:#e7f6ec;
     --low:#d97706; --low-soft:#fdf1e1;
-    --mid:#16a34a; --mid-soft:#e7f6ec;
+    --base:#16a34a;
     --high:#2563eb; --high-soft:#e6eefd;
-    --warn:#9a4a00; --warn-bg:#fff3dc;
     --shadow:0 1px 2px rgba(16,42,67,.06),0 4px 14px rgba(16,42,67,.06);
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#0a1424; --card:#122035; --ink:#eaf1f8; --muted:#9fb0c3; --line:#24364f; --chip:#18294180;
+      --bg:#0a1424; --card:#122035; --ink:#eaf1f8; --muted:#9fb0c3; --line:#24364f; --chip:#182941;
       --brand:#0b1b30; --brand-2:#122a47;
-      --go:#22b35a; --go-soft:#123425;
-      --low:#f59e0b; --low-soft:#3a2a10;
-      --mid:#22c55e; --mid-soft:#123425;
-      --high:#60a5fa; --high-soft:#14284a;
-      --warn:#ffc078; --warn-bg:#3a2a12;
+      --go:#22b35a; --go-soft:#123425; --low:#f59e0b; --low-soft:#3a2a10; --base:#22c55e; --high:#60a5fa; --high-soft:#14284a;
       --shadow:none;
     }
     .step .num{background:#2b4c74}
@@ -39,46 +34,40 @@
   body{background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
   button{font:inherit;color:inherit;cursor:pointer}
   main,.bar,header{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  input[type=text]{-webkit-user-select:text;user-select:text}
+  input[type=text],textarea{-webkit-user-select:text;user-select:text}
 
-  /* header */
   header{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px}
   .hd{max-width:480px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .hd h1{margin:0;font-size:21px;letter-spacing:.2px}
-  .hd p{margin:2px 0 0;font-size:13px;color:#b9cde2}
+  .hd h1{margin:0;font-size:21px}
   .hd button{appearance:none;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:8px 14px;font-size:15px;font-weight:600;min-height:44px}
 
-  main{max-width:480px;margin:0 auto;padding:6px 12px 140px}
+  main{max-width:480px;margin:0 auto;padding:6px 12px 130px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;box-shadow:var(--shadow)}
   .step{display:flex;align-items:center;gap:10px;margin:0 0 12px}
   .step .num{width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
   .step.done .num{background:var(--go)}
-  .step h2{margin:0;font-size:17px}
-  .step .hint{margin-left:auto;font-size:13px;color:var(--muted)}
+  .step h2{margin:0;font-size:18px}
 
-  /* tiles */
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .tile{appearance:none;display:flex;align-items:center;gap:10px;border:2px solid var(--line);background:var(--chip);border-radius:14px;padding:10px;min-height:62px;text-align:left;line-height:1.15;font-size:16px;font-weight:600}
-  .tile .ic{font-size:24px;width:30px;text-align:center;flex:none}
-  .tile small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:3px}
-  .tile.on{border-color:var(--go);background:var(--go-soft)}
-  .tile.on .ic{filter:none}
-  .tile.on::after{content:"✓";margin-left:auto;width:24px;height:24px;flex:none;border-radius:50%;background:var(--go);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800}
-  .tile.center{justify-content:center;text-align:center;flex-direction:column;gap:0}
-  .tile.center.on::after{display:none}
+  /* property: three big buttons */
+  .props{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .prop{appearance:none;border:2px solid var(--line);background:var(--chip);border-radius:16px;padding:12px 4px;min-height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:16px;line-height:1.15;text-align:center}
+  .prop .ic{font-size:30px;line-height:1.1}
+  .prop small{font-size:12px;font-weight:600;color:var(--muted)}
+  .prop b{font-size:22px;margin-top:2px}
+  .prop.on{border-color:var(--go);background:var(--go);color:#fff}
+  .prop.on small{color:#e7f6ec}
+  .kinds{margin-top:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{appearance:none;border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:8px 14px;font-size:15px;min-height:44px}
+  .chip small{color:var(--muted)}
+  .chip.on{background:var(--go);border-color:var(--go);color:#fff;font-weight:700}
 
   /* location */
   .loc{display:flex;gap:8px}
   input[type=text]{font:inherit;font-size:20px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;background:var(--card);color:var(--ink);min-height:58px}
-  input[type=text]:focus{outline:none;border-color:var(--go)}
+  input[type=text]:focus,textarea:focus{outline:none;border-color:var(--go)}
   .post{max-width:140px;font-size:26px !important;font-weight:700;letter-spacing:4px;text-align:center}
-  .gps{flex:1;appearance:none;border:0;background:var(--go);color:#fff;border-radius:14px;font-size:17px;font-weight:700;min-height:58px;padding:6px 10px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chip{appearance:none;border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:10px 14px;font-size:16px;min-height:48px}
-  .chip small{color:var(--muted)}
-  .chip.on{background:var(--go);border-color:var(--go);color:#fff;font-weight:700}
-  .chip.on small{color:#e7f6ec}
+  .gps{flex:1;appearance:none;border:0;background:var(--go);color:#fff;border-radius:14px;font-size:17px;font-weight:700;min-height:58px}
   .lbl{display:block;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:14px 0 8px}
   .place{display:flex;align-items:center;gap:12px;background:var(--go-soft);border:2px solid var(--go);border-radius:14px;padding:10px 12px}
   .place .pin{font-size:26px}
@@ -87,101 +76,67 @@
   .place button{margin-left:auto;appearance:none;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:15px;min-height:44px}
   .note{font-size:14px;color:var(--muted);margin:8px 0 0}
 
-  /* price slider */
-  .svc{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
-  .svc:first-child{border-top:0;margin-top:0;padding-top:0}
-  .svc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .svc-top .nm{font-size:17px;font-weight:700}
-  .svc-top .nm small{display:block;font-size:13px;color:var(--muted);font-weight:500}
-  .pill{display:inline-flex;flex-direction:column;align-items:flex-end}
-  .pill .zone{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:999px}
-  .pill .val{font-size:32px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+  /* the one slider */
+  .price{text-align:center;margin:2px 0 6px}
+  .price .zone{display:inline-block;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+  .price .val{font-size:54px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+  .price .diff{font-size:15px;color:var(--muted);min-height:20px}
   .z-low .zone{background:var(--low-soft);color:var(--low)} .z-low .val{color:var(--low)}
-  .z-mid .zone{background:var(--mid-soft);color:var(--mid)} .z-mid .val{color:var(--mid)}
+  .z-base .zone{background:var(--go-soft);color:var(--base)} .z-base .val{color:var(--base)}
   .z-high .zone{background:var(--high-soft);color:var(--high)} .z-high .val{color:var(--high)}
-  .z-out .zone{background:var(--warn-bg);color:var(--warn)} .z-out .val{color:var(--warn)}
-  .z-none .zone{display:none}
+  .slider{position:relative;padding:8px 4px;height:64px;touch-action:pan-y;cursor:pointer}
+  .slider .in{position:relative;height:48px}
+  .track{position:absolute;left:0;right:0;top:16px;height:16px;border-radius:999px;background:linear-gradient(90deg,var(--low) 0%,var(--low) calc(var(--b) - 4%),var(--base) var(--b),var(--high) calc(var(--b) + 4%),var(--high) 100%);opacity:.9}
+  .basemark{position:absolute;top:6px;width:4px;height:36px;margin-left:-2px;border-radius:2px;background:var(--ink);opacity:.5;pointer-events:none}
+  input[type=range]{position:absolute;left:0;top:0;width:100%;height:48px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;pointer-events:none}
+  input[type=range]::-webkit-slider-runnable-track{height:48px;background:transparent}
+  input[type=range]::-moz-range-track{height:48px;background:transparent}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:2px;border-radius:50%;background:#fff;border:5px solid var(--zc,var(--base));box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:#fff;border:5px solid var(--zc,var(--base));box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .ends{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:2px}
+  .ends b{color:var(--ink)}
+  .nudge{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;margin-top:12px}
+  .nudge button{appearance:none;border:2px solid var(--line);background:var(--chip);border-radius:14px;min-height:56px;font-size:18px;font-weight:800}
+  .nudge .reset{font-size:15px;font-weight:700;color:var(--base)}
 
-  .slider{position:relative;margin:10px 0 4px;padding:6px 4px;height:56px;touch-action:pan-y;cursor:pointer}
-  .slider .in{position:relative;height:44px}
-  .track{position:absolute;left:0;right:0;top:15px;height:14px;border-radius:999px;overflow:hidden;display:flex}
-  .track i{flex:1;opacity:.28}
-  .track i:nth-child(1){background:var(--low)} .track i:nth-child(2){background:var(--mid)} .track i:nth-child(3){background:var(--high)}
-  .fill{position:absolute;left:0;top:15px;height:14px;border-radius:999px;background:linear-gradient(90deg,var(--low),var(--mid) 50%,var(--high));background-size:var(--w,100%) 100%;pointer-events:none}
-  input[type=range]{position:absolute;left:0;top:0;width:100%;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;pointer-events:none}
-  input[type=range]::-webkit-slider-runnable-track{height:44px;background:transparent}
-  input[type=range]::-moz-range-track{height:44px;background:transparent}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:2px;border-radius:50%;background:#fff;border:4px solid var(--zc,var(--mid));box-shadow:0 2px 8px rgba(0,0,0,.3)}
-  input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:#fff;border:4px solid var(--zc,var(--mid));box-shadow:0 2px 8px rgba(0,0,0,.3)}
-  input[type=range]:focus{outline:none}
-  .marks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
-  .marks button{appearance:none;border:1.5px solid var(--line);background:var(--chip);border-radius:12px;padding:6px 4px;min-height:52px;line-height:1.15}
-  .marks button span{display:block;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
-  .marks button b{font-size:16px}
-  .marks .m-low span{color:var(--low)} .marks .m-mid span{color:var(--mid)} .marks .m-high span{color:var(--high)}
-  .marks .m-low.on{border-color:var(--low);background:var(--low-soft)}
-  .marks .m-mid.on{border-color:var(--mid);background:var(--mid-soft)}
-  .marks .m-high.on{border-color:var(--high);background:var(--high-soft)}
-  .fine{display:grid;grid-template-columns:60px 1fr 60px;gap:8px;margin-top:10px}
-  .fine button{appearance:none;border:1.5px solid var(--line);background:var(--chip);border-radius:12px;font-size:17px;font-weight:700;min-height:50px}
-  .fine input{text-align:center;font-size:20px;font-weight:700;min-height:50px}
-  .info{background:var(--high-soft);border:1.5px solid var(--high);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:10px}
-  .info b{display:block;font-size:16px;margin-bottom:2px}
-  .info .chip{margin-top:8px;min-height:44px;font-size:15px}
-  .fu{display:flex;gap:10px;align-items:flex-start;background:var(--low-soft);border:1.5px solid var(--low);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
-  .fu .ic{font-size:22px} .fu b{display:block}
-  .warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
-
-  /* quote */
+  /* total */
   .hero{background:linear-gradient(135deg,var(--go),#0f8a3c);color:#fff;border-radius:16px;padding:14px 16px}
-  .hero .t{font-size:14px;font-weight:600;opacity:.9}
-  .hero .v{font-size:46px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
-  .hero .s{font-size:14px;opacity:.92;margin-top:4px}
-  .hero.empty{background:var(--chip);color:var(--muted);border:2px dashed var(--line)}
-  .hero.empty .v{font-size:20px;font-weight:600}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-  .stat{background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
-  .stat .k{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
-  .stat .v{font-size:20px;font-weight:800;margin-top:2px}
-  .stat .s{font-size:12px;color:var(--muted)}
-  .rangebar{margin-top:10px;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-  .rangebar .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
-  .rangebar .ends b{color:var(--ink);font-size:15px}
-  .rb{position:relative;height:12px;border-radius:999px;background:linear-gradient(90deg,var(--low),var(--mid),var(--high));opacity:.9}
-  .rb .dot{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:4px solid var(--ink)}
-  .rows{margin-top:8px}
-  .row{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:16px}
+  .hero .t{font-size:15px;font-weight:600;opacity:.92}
+  .hero .v{font-size:52px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+  .sum{margin-top:8px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:17px}
   .row:last-child{border-bottom:0}
-  .row b{white-space:nowrap}
+  .row b{white-space:nowrap;font-size:18px}
   .row .sub{display:block;font-size:13px;color:var(--muted)}
-  .addon{margin-top:12px}
-  .addon .chip .tag{display:inline-block;margin-left:6px;font-size:11px;background:var(--low);color:#fff;border-radius:6px;padding:1px 6px;font-weight:800;vertical-align:middle}
+  .switch{appearance:none;border:2px solid var(--line);background:var(--chip);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:40px;margin-left:8px}
+  .switch.on{background:var(--go-soft);border-color:var(--go);color:var(--go)}
+  .empty{background:var(--chip);border:2px dashed var(--line);border-radius:16px;padding:18px;text-align:center;color:var(--muted);font-weight:600}
+
+  /* message */
   .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:10px}
   .tabs button{appearance:none;border:0;background:transparent;border-radius:10px;min-height:44px;font-size:15px;font-weight:700;color:var(--muted)}
   .tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-  textarea{display:block;width:100%;min-height:300px;font:inherit;font-size:15px;line-height:1.45;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card);color:var(--ink);resize:vertical;-webkit-user-select:text;user-select:text}
-  textarea:focus{outline:none;border-color:var(--go)}
+  textarea{display:block;width:100%;min-height:260px;font:inherit;font-size:15px;line-height:1.45;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--card);color:var(--ink);resize:vertical}
   .msgbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:14px;color:var(--muted)}
-  .share{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
-  .share a,.share button{appearance:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:54px;border-radius:14px;border:0;text-decoration:none;font-size:16px;font-weight:700;color:#fff}
+  .share{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+  .share button{appearance:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:58px;border-radius:14px;border:0;font-size:16px;font-weight:700;color:#fff}
   .share .c{background:var(--brand-2)} .share .x{background:#2563eb} .share .w{background:#1fa855}
+
   details summary{cursor:pointer;font-weight:700;padding:4px 0;min-height:36px;font-size:17px;list-style:none;display:flex;justify-content:space-between;align-items:center}
   details summary::-webkit-details-marker{display:none}
   details summary::after{content:"＋";color:var(--muted)} details[open] summary::after{content:"－"}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .opt{appearance:none;border:2px solid var(--line);background:var(--chip);border-radius:14px;min-height:56px;font-size:16px;font-weight:700;line-height:1.15}
+  .opt small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+  .opt.on{border-color:var(--go);background:var(--go-soft)}
   .toggle{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:16px;min-height:44px}
   .toggle input{width:24px;height:24px;accent-color:var(--go)}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}
-  th{color:var(--muted);font-weight:600}
-  .n{text-align:right;white-space:nowrap}
-  td.l{color:var(--low);font-weight:700} td.m{color:var(--mid);font-weight:700} td.h{color:var(--high);font-weight:700}
 
-  /* sticky total */
   .bar{position:fixed;left:0;right:0;bottom:0;background:var(--brand);color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.22);z-index:10}
   .bar-in{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:12px}
-  .bar .lft{flex:1;min-width:0;font-size:13px;color:#b9cde2;line-height:1.3}
+  .bar .lft{flex:1;min-width:0;font-size:14px;color:#b9cde2;line-height:1.3}
   .bar .lft b{display:block;font-size:16px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .bar button{appearance:none;border:0;background:var(--go);color:#fff;border-radius:14px;padding:6px 16px;font-weight:800;font-size:26px;min-height:58px;min-width:120px;white-space:nowrap}
+  .bar button{appearance:none;border:0;background:var(--go);color:#fff;border-radius:14px;padding:6px 16px;font-weight:800;font-size:28px;min-height:60px;min-width:124px;white-space:nowrap}
   .bar button small{display:block;font-size:11px;font-weight:700;opacity:.9;letter-spacing:1px}
   .toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;white-space:nowrap}
   .toast.show{opacity:1}
@@ -190,38 +145,33 @@
 </head>
 <body>
 <header><div class="hd">
-  <div><h1>Pestable Price Check</h1><p>Quote fast. Know your low and high.</p></div>
+  <h1>Pestable Price Check</h1>
   <button type="button" id="resetAll">New quote</button>
 </div></header>
 
 <main>
-  <section class="card" id="cardWhere">
-    <div class="step" id="stepWhere"><span class="num">1</span><h2>Where's the job?</h2></div>
+  <section class="card">
+    <div class="step" id="stepProp"><span class="num">1</span><h2>Property</h2></div>
+    <div class="props" id="props"></div>
+    <div class="chips kinds" id="kinds"></div>
+  </section>
+
+  <section class="card">
+    <div class="step" id="stepWhere"><span class="num">2</span><h2>Suburb <span style="font-weight:500;color:var(--muted);font-size:15px">(adds fuel)</span></h2></div>
     <div id="placeBox"></div>
   </section>
 
   <section class="card">
-    <div class="step" id="stepSvc"><span class="num">2</span><h2>What's the pest?</h2><span class="hint">tap all that apply</span></div>
-    <div class="grid2" id="svcChips"></div>
-  </section>
-
-  <section class="card">
-    <div class="step" id="stepProp"><span class="num">3</span><h2>Property</h2><span class="hint">sets general pest</span></div>
-    <div class="grid2" id="propChips"></div>
-  </section>
-
-  <section class="card" id="priceCard" hidden>
-    <div class="step done"><span class="num">4</span><h2>Slide to set the price</h2></div>
-    <div id="svcRows"></div>
+    <div class="step" id="stepPrice"><span class="num">3</span><h2>Price</h2></div>
+    <div id="priceBox"></div>
   </section>
 
   <section class="card" id="quoteCard">
-    <div class="step"><span class="num">$</span><h2>Quote</h2></div>
     <div id="out"></div>
   </section>
 
   <section class="card" id="msgCard" hidden>
-    <div class="step"><span class="num">✉</span><h2>Message to the customer</h2></div>
+    <div class="step"><span class="num">✉</span><h2>Send to the customer</h2></div>
     <div class="tabs"><button type="button" data-msg="quote" class="on">Quote</button><button type="button" data-msg="reminder">Day-before reminder</button></div>
     <textarea id="msg" aria-label="Message to the customer"></textarea>
     <div class="msgbar"><span id="msgNote">You can edit it before sending.</span><button type="button" class="chip" data-act="msgReset" id="msgReset" hidden>↻ Update</button></div>
@@ -229,28 +179,18 @@
   </section>
 
   <section class="card">
-    <details id="carBox">
-      <summary>Drive from, fuel and diesel</summary>
-      <span class="lbl">Measure the drive from</span>
-      <div class="grid2" id="originChips"></div>
-      <span class="lbl">Fuel use (litres per 100 km)</span>
-      <div class="grid3" id="lpChips"></div>
+    <details>
+      <summary>Fuel settings</summary>
       <span class="lbl">Diesel price ($ per litre)</span>
       <input type="text" id="diesel" inputmode="decimal" autocomplete="off">
+      <span class="lbl">Fuel use (litres per 100 km)</span>
+      <div class="grid3" id="lpOpts"></div>
       <label class="toggle"><input type="checkbox" id="returnTrip"> Count the trip back too</label>
-      <p class="note">VW Amarok V6: about 10 L/100 km on the motorway, 12 in traffic or loaded. The quote shows the cost at 10–12. Saved on this phone.</p>
+      <p class="note">Fuel is worked out from Potts Hill to the suburb (+30% for roads), rounded up to the next $5, and added to the price. Saved on this phone.</p>
       <button class="chip" id="resetCar" type="button" style="margin-top:10px">Reset to defaults</button>
     </details>
   </section>
-
-  <section class="card">
-    <details>
-      <summary>Price list</summary>
-      <table style="margin-top:8px" id="priceTable"></table>
-      <p class="note">General pest by property: the owner's ranges. Other services: what Pestable has charged, from 173 CRM bookings (Low ≈ 10th percentile, Medium = median, High ≈ 90th; jobs under $100 left out). Bed bugs has only 4 jobs.</p>
-    </details>
-  </section>
-  <footer>Estimate only. Confirm extras, access and heavy infestations on site.<br>Tap when parked, or hand it to a passenger.</footer>
+  <footer>Estimate only. Confirm access and heavy infestations on site.<br>Tap when parked, or hand it to a passenger.</footer>
 </main>
 
 <div class="bar"><div class="bar-in">
@@ -264,105 +204,71 @@
   "use strict";
 
   /* ================= PRICES & SETTINGS: edit here ================= */
-  // From 173 CRM bookings (24 Nov 2026). lo ≈ 10th percentile, typ = median, hi ≈ 90th.
-  // lo/hi null = no history, so the technician types the price.
-  var SERVICES = [
-    {id:"general",          ic:"🏠", name:"General pest",       lo:150, typ:200, hi:250, note:"Roaches, spiders, ants"},
-    {id:"german_cockroach", ic:"🪳", name:"German cockroach",   lo:120, typ:200, hi:250, note:"Gel bait + follow-up"},
-    {id:"rodents",          ic:"🐀", name:"Rodents",            lo:120, typ:150, hi:200, note:"Rats and mice"},
-    {id:"end_of_lease",     ic:"🔑", name:"End of lease",       lo:120, typ:150, hi:200, note:"Fleas + certificate"},
-    {id:"bed_bugs",         ic:"🛏️", name:"Bed bugs",           lo:150, typ:185, hi:185, note:"Only 4 jobs on record", thin:true},
-    {id:"commercial",       ic:"🏢", name:"Commercial",         lo:null, typ:null, hi:null, note:"Type the price"},
-    {id:"other",            ic:"➕", name:"Other",              lo:null, typ:null, hi:null, note:"Type the price"}
-  ];
-  // General pest range by property (owner's figures). Medium = middle.
+  // Base rate for each property button. The slider goes from base - DOWN to base + UP.
   var PROPERTY = [
-    {id:"unit",   ic:"🏢", name:"Unit",          lo:120, hi:189},
-    {id:"granny", ic:"🛖", name:"Granny flat",   lo:150, hi:200},
-    {id:"single", ic:"🏠", name:"Single storey", lo:180, hi:289},
-    {id:"double", ic:"🏘️", name:"Double storey", lo:250, hi:300}
+    {id:"unit",   ic:"🏢", name:"Unit",          also:"Apartment",         base:150},
+    {id:"single", ic:"🏠", name:"Single storey", also:"Villa · Townhouse", base:250},
+    {id:"double", ic:"🏘️", name:"Double storey", also:"",                  base:300}
   ];
-  var FLAT_ADDONS = [20, 30];
-  var SUGGEST_ADDON_KM = 30;      // one way; past this the fuel add-on is marked "suggested"
-  var STEP = 5;                   // slider and − / + move by this much
-  var BASE = {name:"Potts Hill", postcode:"2143", lat:-33.8854, lng:151.0219};
-  var VEHICLE_DEFAULTS = {litresPer100:11, dieselPerLitre:2.38, roadFactor:1.3, returnTrip:true};
-  var LP_RANGE = [10, 12];
-  // Drive time guide: first 10 road km at 35 km/h, the rest at 65 km/h; peak hour +50%.
-  var CITY_KMH = 35, OPEN_KMH = 65, CITY_KM = 10, PEAK = 1.5;
-  // German cockroach always needs a follow-up visit. When it's booked with general pest,
-  // the job is charged at the general pest price only (German cockroach is included).
-  var FOLLOWUP_TEXT = "Follow-up visit in 10–14 days";
-  var FOLLOWUP_FEE = 0;           // 0 = follow-up included in the price; set a $ amount to charge it
-  var BUSINESS = "Pestable";
+  var DOWN = 50, UP = 100, STEP = 5;
+  // Job type: only changes the message sent to the customer, not the price.
+  var KINDS = [
+    {id:"general", name:"General pest"},
+    {id:"german",  name:"German cockroach"},
+    {id:"eol",     name:"End of lease"}
+  ];
+  var BASE = {name:"Potts Hill", lat:-33.8854, lng:151.0219};
+  var VEHICLE_DEFAULTS = {litresPer100:11, dieselPerLitre:2.38, returnTrip:true};
+  var ROAD_FACTOR = 1.3, FUEL_ROUND = 5;
+  var CITY_KMH = 35, OPEN_KMH = 65, CITY_KM = 10;   // drive-time guide
   var PHONE = "0404 319 117";
 
   /* ---------- customer messages: edit the wording here ---------- */
-  // {price} is replaced with the price picked. "house" is used for houses, granny flats
-  // and when no property is picked; "unit" when Unit is picked.
+  // {price} = the quote total (price + fuel).
   var MSG = {
     intro: "Hi there! 😊 Just a quick summary of what we discussed.",
     general: {
-      house: { title:"Pest Control Treatment", items:[
+      house: { title:"Pest Control Treatment — {price}", items:[
         "Inside treatment – all internal areas, including bathroom & laundry drains",
         "Cockroach treatment – gel treatment + 2 complimentary cockroach traps placed behind the fridge/dishwasher",
         "Roof void & subfloor – treated with pest-control dust where accessible",
         "Full outside treatment – garage, sheds, pool surrounds, fence lines, gardens, decks & the entire perimeter of the home"]},
-      unit: { title:"Pest Control Treatment", items:[
+      unit: { title:"Pest Control Treatment — {price}", items:[
         "Full inside treatment – all internal areas, including bathroom & laundry drains",
         "Cockroach treatment – gel treatment + 2 complimentary cockroach traps placed behind the fridge/dishwasher",
         "Balcony/outdoor areas treated where applicable"]}
     },
-    german_cockroach: {
-      house: { title:"German Cockroach Treatment – House", perVisit:true, items:[
+    german: {
+      house: { title:"German Cockroach Treatment – House | {price} per visit", items:[
         "Full internal treatment – Kitchen, bathroom, laundry, cupboards, skirting boards and other affected areas.",
         "German cockroach treatment – Professional gel bait application and targeted treatment of cockroach hiding spots.",
         "2 complimentary cockroach traps – Placed behind the fridge/dishwasher to help monitor activity.",
         "Outside areas – Treated where applicable."]},
-      unit: { title:"German Cockroach Treatment – Unit", perVisit:true, items:[
+      unit: { title:"German Cockroach Treatment – Unit | {price} per visit", items:[
         "Full internal treatment – Kitchen, bathroom, laundry, cupboards, skirting boards and other affected areas.",
         "German cockroach treatment – Professional gel bait application and targeted treatment of cockroach hiding spots.",
         "2 complimentary cockroach traps – Placed behind the fridge/dishwasher to help monitor activity.",
         "Balcony/outdoor areas – Treated where applicable."]},
-      alone: "⚠️ Important: German cockroaches require 2 treatments, approximately 10–14 days apart, to effectively break their breeding cycle. Each treatment is charged separately at {price}.",
-      // used when German cockroach is booked with general pest (priced as general pest only)
-      withGeneralItem: "German cockroach treatment – Professional gel bait application and targeted treatment of cockroach hiding spots (included).",
-      withGeneral: "⚠️ Important: German cockroaches require 2 treatments, approximately 10–14 days apart, to effectively break their breeding cycle. Your follow-up visit is included."
+      note: "⚠️ Important: German cockroaches require 2 treatments, approximately 10–14 days apart, to effectively break their breeding cycle. Each treatment is charged separately at {price}."
     },
-    end_of_lease: {
-      house: { title:"End of Lease Pest Control (incl. flea treatment)", items:[
+    eol: {
+      house: { title:"End of Lease Pest Control (incl. flea treatment) — {price}", items:[
         "Full inside flea & pest treatment – carpets, floorboards, skirting boards, bedrooms & living areas",
         "Kitchen, bathroom & laundry – including drains and cupboards",
         "Outside treatment – lawn, gardens, garage & the perimeter of the home",
         "Paid receipt / pest control certificate to give to your real estate agent or landlord"]},
-      unit: { title:"End of Lease Pest Control (incl. flea treatment)", items:[
+      unit: { title:"End of Lease Pest Control (incl. flea treatment) — {price}", items:[
         "Full inside flea & pest treatment – carpets, floorboards, skirting boards, bedrooms & living areas",
         "Kitchen, bathroom & laundry – including drains and cupboards",
         "Balcony/outdoor areas treated where applicable",
         "Paid receipt / pest control certificate to give to your real estate agent or landlord"]},
       note: "📋 Tip: best booked once the property is empty and cleaned. Please vacuum the carpets before we arrive."
     },
-    rodents: { all: { title:"Rodent Treatment (rats & mice)", items:[
-        "Inspection for activity, droppings & entry points",
-        "Lockable, tamper-resistant bait stations placed in key areas – roof void, subfloor & garage where accessible",
-        "Advice on entry points to help keep them out"]},
-      note: "Activity usually drops within 1–2 weeks as the bait takes effect." },
-    bed_bugs: { all: { title:"Bed Bug Treatment", items:[
-        "Beds, mattresses, bed frames & bedheads treated",
-        "Skirting boards, carpet edges, furniture & cracks in the affected rooms"]},
-      note: "⚠️ Bed bugs often need a follow-up treatment 10–14 days later to catch newly hatched bugs. We'll confirm after the first visit." },
-    commercial: { all: { title:"Commercial Pest Control", items:[
-        "Treatment of all internal areas, including kitchens, storerooms & drains",
-        "Outside perimeter treated where applicable",
-        "Service report provided for your records"]} },
-    other: { all: { title:"Pest Treatment", items:[] } },
-    travel: "🚐 Travel / call-out — {price}",
     rating: { house:"⭐ We’re one of Sydney’s highest-rated pest control companies, so you can book with confidence.", unit:"⭐ One of Sydney’s highest-rated pest control companies!" },
     cta: { house:"If you’d like to go ahead, just reply with your preferred day and I can check availability for you.", unit:"If you’d like to go ahead, just reply with your preferred day and we’ll check availability for you." },
     signoff: "📞 PESTABLE | {phone}",
     reminder: "Hello, this is a friendly reminder that your scheduled pest control service is tomorrow. To ensure the most effective treatment, please consider the following preparation tips:\n\nPets: Secure pets in a safe, designated area away from treated areas. Ensure pet food and water are stored away.\nAccess: Ensure our technicians have easy access to all areas, and that the driveway is available for our technicians to park the pest control vehicle.\n\nIMPORTANT NOTICE ⚠️\n\nPlease refrain from being present inside the property or attempting to re-enter during and after the treatment, as pesticides will be applied. Your safety is our priority.\n\nFollowing the pest control treatment, your property must remain vacant for TWO HOURS to allow the chemicals to dry. Only after this period is it safe to re-enter. ⚠️\n\nThank you for your cooperation. If you have any questions or need assistance, feel free to reach out. We look forward to providing you with an effective pest control service.\n\n📞 PESTABLE | {phone}"
   };
-  /* ---------------------------------------------------------------- */
   /* ================================================================ */
 
   // [suburb, postcode, lat, lng] for Sydney, Central Coast and Illawarra
@@ -372,95 +278,60 @@
     get:function(k){try{return JSON.parse(localStorage.getItem("pestable.priceCheck."+k));}catch(e){return null;}},
     set:function(k,v){try{localStorage.setItem("pestable.priceCheck."+k,JSON.stringify(v));}catch(e){}}
   };
-  var vehicle = Object.assign({}, VEHICLE_DEFAULTS, store.get("vehicle3") || {});
+  var vehicle = Object.assign({}, VEHICLE_DEFAULTS, store.get("vehicle5") || {});
   var recent = store.get("recent") || [];
-  var origin = {mode:"base", here:null};
-  function fresh(){ return {postcode:"", suburb:"", picked:null, services:[], property:null, price:{}, addon:"none", gcSeparate:false}; }
+  function fresh(){ return {postcode:"", suburb:"", picked:null, property:null, kind:"general", price:null, fuelOn:true}; }
   var st = fresh();
 
   var $ = function(id){return document.getElementById(id);};
   var each = function(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel),fn);};
   var esc = function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});};
   function money(n,cents){ var r=Math.round(n*100)/100, whole=Math.abs(r-Math.round(r))<0.005;
-    return (r<0?"-":"")+"$"+Math.abs(r).toLocaleString("en-AU",{minimumFractionDigits:(cents||!whole)?2:0,maximumFractionDigits:2}); }
+    return "$"+r.toLocaleString("en-AU",{minimumFractionDigits:(cents||!whole)?2:0,maximumFractionDigits:2}); }
   function mins(m){ m=Math.max(5,Math.round(m/5)*5); return m<60 ? m+" min" : Math.floor(m/60)+"h "+(m%60?m%60+"m":""); }
-  function svc(id){ for(var i=0;i<SERVICES.length;i++) if(SERVICES[i].id===id) return SERVICES[i]; }
   function prop(){ for(var i=0;i<PROPERTY.length;i++) if(PROPERTY[i].id===st.property) return PROPERTY[i]; return null; }
-  function rangeOf(id){
-    var p=prop();
-    if(id==="general" && p) return {lo:p.lo, typ:Math.round((p.lo+p.hi)/2), hi:p.hi, src:p.name};
-    var s=svc(id); return s.lo==null ? null : {lo:s.lo, typ:s.typ, hi:s.hi, src:s.note};
-  }
-  // German cockroach rides along with general pest unless the tech chooses to charge it separately.
-  function included(id){ return id==="german_cockroach" && !st.gcSeparate && st.services.indexOf("general")>=0; }
-  function needsFollowUp(){ return st.services.indexOf("german_cockroach")>=0; }
-  function priceOf(id){ if(included(id)) return 0; if(st.price[id]!==undefined && st.price[id]!=="") return Number(st.price[id])||0; if(st.price[id]==="") return 0; var r=rangeOf(id); return r?r.typ:0; }
-  // Which band a price sits in: the range split in thirds.
-  function zoneOf(id,v){
-    var r=rangeOf(id); if(!r) return {k:"none",name:""};
-    if(v<r.lo) return {k:"out",name:"Below low"};
-    if(v>r.hi) return {k:"out",name:"Above high"};
-    var span=r.hi-r.lo; if(span<=0) return {k:"mid",name:"Medium"};
-    var f=(v-r.lo)/span;
-    return f<1/3 ? {k:"low",name:"Low"} : f<=2/3 ? {k:"mid",name:"Medium"} : {k:"high",name:"High"};
-  }
+  function price(){ var p=prop(); return !p ? 0 : (st.price==null ? p.base : st.price); }
 
-  /* ---------- travel ---------- */
+  /* ---------- travel and fuel ---------- */
   function straightKm(a,b){ var rad=function(d){return d*Math.PI/180;}, dLat=rad(b.lat-a.lat), dLng=rad(b.lng-a.lng);
     var h=Math.pow(Math.sin(dLat/2),2)+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.pow(Math.sin(dLng/2),2); return 2*6371*Math.asin(Math.sqrt(h)); }
   function num(v,f){ var n=Number(v); return v!=="" && v!=null && isFinite(n) && n>0 ? n : f; }
-  function from(){ return origin.mode==="here" && origin.here ? origin.here : BASE; }
   function travel(){
     if(!st.picked) return null;
     var dp=num(vehicle.dieselPerLitre,VEHICLE_DEFAULTS.dieselPerLitre), lp=num(vehicle.litresPer100,VEHICLE_DEFAULTS.litresPer100);
-    var oneWay=straightKm(from(),{lat:st.picked[2],lng:st.picked[3]})*VEHICLE_DEFAULTS.roadFactor;
-    var km=oneWay*(vehicle.returnTrip!==false?2:1);
-    var drive=Math.min(oneWay,CITY_KM)/CITY_KMH*60+Math.max(0,oneWay-CITY_KM)/OPEN_KMH*60;
-    var cost=function(l){return km*l/100*dp;};
-    return {oneWayKm:oneWay, km:km, fuel:cost(lp), fuelLo:cost(LP_RANGE[0]), fuelHi:cost(LP_RANGE[1]), drive:drive, peak:drive*PEAK, lp:lp, dp:dp};
+    var oneWay=straightKm(BASE,{lat:st.picked[2],lng:st.picked[3]})*ROAD_FACTOR;
+    var km=oneWay*(vehicle.returnTrip!==false?2:1), cost=km*lp/100*dp;
+    return {oneWayKm:oneWay, km:km, cost:cost, fuel:Math.ceil(cost/FUEL_ROUND)*FUEL_ROUND,
+            drive:Math.min(oneWay,CITY_KM)/CITY_KMH*60+Math.max(0,oneWay-CITY_KM)/OPEN_KMH*60};
   }
+  function totals(){ var t=travel(), p=price(), f=(t&&st.fuelOn&&p)?t.fuel:0; return {t:t, price:p, fuel:f, total:p?p+f:0}; }
   function byPostcode(d){ return d ? PLACES.filter(function(p){return p[1].indexOf(d)===0;}) : []; }
   function bySuburb(t,limit){ t=String(t||"").trim().toLowerCase(); if(t.length<2) return [];
     var a=[],b=[]; PLACES.forEach(function(p){var n=p[0].toLowerCase(); if(n.indexOf(t)===0) a.push(p); else if(n.indexOf(t)>0) b.push(p);});
     return a.concat(b).slice(0,limit||8); }
   function nearest(lat,lng){ var best=null,bd=1e9; PLACES.forEach(function(p){var d=straightKm({lat:lat,lng:lng},{lat:p[2],lng:p[3]}); if(d<bd){bd=d;best=p;}}); return bd<25?best:null; }
-  function locate(ok){
-    if(!navigator.geolocation){ toast("Location isn't available here"); return; }
-    toast("Finding you…");
-    navigator.geolocation.getCurrentPosition(function(pos){ok(pos.coords.latitude,pos.coords.longitude);},
-      function(err){ toast(err.code===1?"Location is off: allow it for Safari":"No GPS fix. Type the postcode."); },
-      {enableHighAccuracy:false,timeout:10000,maximumAge:120000});
-  }
-
-  /* ---------- static bits ---------- */
-  $("svcChips").innerHTML = SERVICES.map(function(s){return '<button type="button" class="tile" data-svc="'+s.id+'"><span class="ic">'+s.ic+'</span><span>'+esc(s.name)+'<small>'+(s.lo==null?'Type price':'$'+s.lo+'–'+s.hi)+'</small></span></button>';}).join("");
-  $("propChips").innerHTML = PROPERTY.map(function(p){return '<button type="button" class="tile" data-prop="'+p.id+'"><span class="ic">'+p.ic+'</span><span>'+esc(p.name)+'<small>$'+p.lo+'–'+p.hi+'</small></span></button>';}).join("");
-  function mid(a,b){return Math.round((a+b)/2);}
-  $("priceTable").innerHTML = '<tr><th>Service</th><th class="n">Low</th><th class="n">Medium</th><th class="n">High</th></tr>' +
-    PROPERTY.map(function(p){return '<tr><td>General, '+esc(p.name)+'</td><td class="n l">'+money(p.lo)+'</td><td class="n m">'+money(mid(p.lo,p.hi))+'</td><td class="n h">'+money(p.hi)+'</td></tr>';}).join("") +
-    SERVICES.map(function(s){return '<tr><td>'+esc(s.name)+(s.id==="general"?' (no property)':'')+'</td>'+(s.lo==null?'<td class="n" colspan="3">Type the price</td>':'<td class="n l">'+money(s.lo)+'</td><td class="n m">'+money(s.typ)+'</td><td class="n h">'+money(s.hi)+'</td>')+'</tr>';}).join("");
-  function renderCar(){
-    $("originChips").innerHTML = '<button type="button" class="tile center '+(origin.mode==="base"?"on":"")+'" data-origin="base">🏁 '+BASE.name+'<small>the base</small></button>'+
-      '<button type="button" class="tile center '+(origin.mode==="here"?"on":"")+'" data-origin="here">📍 Where I am<small>'+(origin.here?esc(origin.here.name):'uses GPS')+'</small></button>';
-    $("lpChips").innerHTML = [10,11,12].map(function(l){return '<button type="button" class="tile center '+(Number(vehicle.litresPer100)===l?"on":"")+'" data-lp="'+l+'">'+l+' L<small>'+(l===10?'motorway':l===11?'mixed':'traffic')+'</small></button>';}).join("");
-    if(document.activeElement!==$("diesel")) $("diesel").value=vehicle.dieselPerLitre;
-    $("returnTrip").checked = vehicle.returnTrip!==false;
-  }
+  function findIdx(r){ for(var i=0;i<PLACES.length;i++) if(PLACES[i][0]===r[0]&&PLACES[i][1]===r[1]) return i; return -1; }
 
   /* ---------- render ---------- */
+  function renderProps(){
+    $("props").innerHTML = PROPERTY.map(function(p){return '<button type="button" class="prop '+(st.property===p.id?"on":"")+'" data-prop="'+p.id+'" aria-pressed="'+(st.property===p.id)+'"><span class="ic">'+p.ic+'</span>'+esc(p.name)+(p.also?'<small>'+esc(p.also)+'</small>':'<small>&nbsp;</small>')+'<b>'+money(p.base)+'</b></button>';}).join("");
+    $("kinds").innerHTML = KINDS.map(function(k){return '<button type="button" class="chip '+(st.kind===k.id?"on":"")+'" data-kind="'+k.id+'">'+esc(k.name)+'</button>';}).join("");
+    $("stepProp").classList.toggle("done",!!st.property);
+  }
+
   function renderPlace(){
     var box=$("placeBox"), h="";
     $("stepWhere").classList.toggle("done",!!st.picked);
     if(st.picked){
       var t=travel();
-      h='<div class="place"><span class="pin">📍</span><span><b>'+esc(st.picked[0])+' '+st.picked[1]+'</b>'+(t?'<small>'+Math.round(t.oneWayKm)+' km · about '+mins(t.drive)+' from '+esc(from().name)+'</small>':'')+'</span><button type="button" data-act="clearPlace">Change</button></div>';
+      h='<div class="place"><span class="pin">📍</span><span><b>'+esc(st.picked[0])+' '+st.picked[1]+'</b><small>'+Math.round(t.oneWayKm)+' km · about '+mins(t.drive)+' · fuel '+money(t.fuel)+'</small></span><button type="button" data-act="clearPlace">Change</button></div>';
     } else {
       h='<div class="loc"><input type="text" id="post" class="post" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="2000" aria-label="Postcode" value="'+esc(st.postcode)+'">'+
         '<button type="button" class="gps" data-act="jobHere">📍 I\'m at the job</button></div>'+
         '<input type="text" id="sub" autocomplete="off" autocapitalize="words" placeholder="…or type the suburb" value="'+esc(st.suburb)+'" style="margin-top:8px" aria-label="Suburb">';
       var m = st.postcode.length>=3 ? byPostcode(st.postcode).slice(0,12) : bySuburb(st.suburb);
       if(m.length) h+='<div class="chips" style="margin-top:10px">'+m.map(function(p){return '<button type="button" class="chip" data-place="'+PLACES.indexOf(p)+'">'+esc(p[0])+' <small>'+p[1]+'</small></button>';}).join("")+'</div>';
-      else if(st.postcode.length===4) h+='<p class="note">No suburb with '+esc(st.postcode)+' in Sydney, the Central Coast or the Illawarra.</p>';
+      else if(st.postcode.length===4) h+='<p class="note">No suburb with '+esc(st.postcode)+'. Check the number.</p>';
       else if(st.suburb.trim().length>=2) h+='<p class="note">No match. Try fewer letters.</p>';
       else if(recent.length) h+='<span class="lbl">Recent</span><div class="chips">'+recent.map(function(r){var i=findIdx(r);return i<0?'':'<button type="button" class="chip" data-place="'+i+'">'+esc(r[0])+' <small>'+r[1]+'</small></button>';}).join("")+'</div>';
     }
@@ -468,152 +339,80 @@
     box.innerHTML=h;
     if((f==="post"||f==="sub") && $(f)){ var el=$(f); el.focus(); try{el.setSelectionRange(pos,pos);}catch(x){} }
   }
-  function findIdx(r){ for(var i=0;i<PLACES.length;i++) if(PLACES[i][0]===r[0]&&PLACES[i][1]===r[1]) return i; return -1; }
 
-  function sliderHTML(id){
-    if(included(id)) return '<div class="svc" id="s_'+id+'"><div class="svc-top"><div class="nm">'+svc(id).ic+' '+esc(svc(id).name)+'<small>Gel bait + follow-up</small></div>'+
-      '<div class="pill z-mid"><span class="zone">Included</span><span class="val">$0</span></div></div>'+
-      '<div class="info"><b>Included in the general pest price</b>Quote the general pest price only. '+FOLLOWUP_TEXT.toLowerCase().replace(/^follow/,"A follow")+' is needed.'+
-      '<br><button type="button" class="chip" data-act="gcSeparate">Charge it separately instead</button></div></div>';
-    var s=svc(id), r=rangeOf(id), v=priceOf(id), z=zoneOf(id,v);
-    var h='<div class="svc" id="s_'+id+'"><div class="svc-top"><div class="nm">'+s.ic+' '+esc(s.name)+'<small>'+esc(r?r.src:s.note)+'</small></div>'+
-          '<div class="pill z-'+z.k+'" id="pill_'+id+'"><span class="zone">'+z.name+'</span><span class="val">'+(v?money(v):'$—')+'</span></div></div>';
-    if(r && r.hi>r.lo){
-      var pct=Math.max(0,Math.min(100,(v-r.lo)/(r.hi-r.lo)*100));
-      h+='<div class="slider" data-slider="'+id+'"><div class="in"><div class="track"><i></i><i></i><i></i></div><div class="fill" id="fill_'+id+'" style="width:'+pct+'%;--w:'+(pct?10000/pct:100)+'%"></div>'+
-         '<input type="range" min="'+r.lo+'" max="'+r.hi+'" step="1" value="'+Math.max(r.lo,Math.min(r.hi,v))+'" data-slide="'+id+'" aria-label="'+esc(s.name)+' price" style="--zc:var(--'+(z.k==="out"?"low":z.k)+')"></div></div>';
-    }
-    if(r){
-      h+='<div class="marks">'+[["lo","low","Low"],["typ","mid","Medium"],["hi","high","High"]].map(function(o){
-        return '<button type="button" class="m-'+o[1]+(v===r[o[0]]?' on':'')+'" data-lv="'+o[0]+'" data-for="'+id+'"><span>'+o[2]+'</span><b>'+money(r[o[0]])+'</b></button>';}).join("")+'</div>';
-    }
-    h+='<div class="fine"><button type="button" data-step="-'+STEP+'" data-for="'+id+'" aria-label="Down $'+STEP+'">−'+STEP+'</button>'+
-       '<input type="text" inputmode="numeric" pattern="[0-9]*" id="p_'+id+'" data-price="'+id+'" value="'+(st.price[id]!==undefined?esc(st.price[id]):(r?r.typ:""))+'" placeholder="Type $" aria-label="'+esc(s.name)+' price">'+
-       '<button type="button" data-step="'+STEP+'" data-for="'+id+'" aria-label="Up $'+STEP+'">+'+STEP+'</button></div>';
-    h+='<div id="w_'+id+'">'+warnFor(id)+'</div>';
-    if(id==="general" && !st.property) h+='<p class="note">Pick the property above for the right range.</p>';
-    return h+'</div>';
+  function zone(v,b){ return v<b ? {k:"low",name:"Lower"} : v>b ? {k:"high",name:"Higher"} : {k:"base",name:"Base rate"}; }
+  function renderPrice(){
+    var p=prop(), box=$("priceBox");
+    $("stepPrice").classList.toggle("done",!!p);
+    if(!p){ box.innerHTML='<div class="empty">Tap the property above</div>'; return; }
+    var lo=p.base-DOWN, hi=p.base+UP, bf=DOWN/(DOWN+UP);
+    box.innerHTML =
+      '<div class="price" id="priceShow"></div>'+
+      '<div class="slider" id="slider"><div class="in" style="--b:'+(bf*100)+'%"><div class="track"></div>'+
+        '<span class="basemark" style="left:calc(22px + (100% - 44px) * '+bf+')"></span>'+
+        '<input type="range" id="range" min="'+lo+'" max="'+hi+'" step="'+STEP+'" value="'+price()+'" aria-label="Price"></div></div>'+
+      '<div class="ends"><span>'+money(lo)+'</span><span>Base <b>'+money(p.base)+'</b></span><span>'+money(hi)+'</span></div>'+
+      '<div class="nudge"><button type="button" data-nudge="-'+STEP+'">−$'+STEP+'</button><button type="button" class="reset" data-act="toBase">Back to '+money(p.base)+'</button><button type="button" data-nudge="'+STEP+'">+$'+STEP+'</button></div>';
+    updatePrice();
   }
-  // Update one service's price display without rebuilding it (keeps the slider drag smooth).
-  function updateSvc(id, fromSlider){
-    var r=rangeOf(id), v=priceOf(id), z=zoneOf(id,v), pill=$("pill_"+id); if(!pill) return;
-    pill.className="pill z-"+z.k; pill.innerHTML='<span class="zone">'+z.name+'</span><span class="val">'+(v?money(v):'$—')+'</span>';
-    var sl=document.querySelector('[data-slide="'+id+'"]');
-    if(sl && r){ if(!fromSlider) sl.value=Math.max(r.lo,Math.min(r.hi,v)); sl.style.setProperty("--zc","var(--"+(z.k==="out"?"low":z.k)+")");
-      var pct=Math.max(0,Math.min(100,(v-r.lo)/(r.hi-r.lo)*100)), f=$("fill_"+id); f.style.width=pct+"%"; f.style.setProperty("--w",(pct?10000/pct:100)+"%"); }
-    each('[data-lv][data-for="'+id+'"]',function(b){ b.classList.toggle("on", r && v===r[b.dataset.lv]); });
-    var inp=$("p_"+id); if(inp && document.activeElement!==inp) inp.value = v||"";
-    $("w_"+id).innerHTML=warnFor(id);
+  // Update the price display without rebuilding the slider (keeps dragging smooth).
+  function updatePrice(){
+    var p=prop(); if(!p || !$("priceShow")) return;
+    var v=price(), z=zone(v,p.base), d=v-p.base, show=$("priceShow");
+    show.className="price z-"+z.k;
+    show.innerHTML='<span class="zone">'+z.name+'</span><div class="val">'+money(v)+'</div><div class="diff">'+(d?(d>0?"+":"−")+money(Math.abs(d))+" on the base rate":"&nbsp;")+'</div>';
+    var r=$("range"); if(+r.value!==v) r.value=Math.max(+r.min,Math.min(+r.max,v));
+    r.style.setProperty("--zc","var(--"+z.k+")");
     renderResult();
-  }
-  function renderServices(){
-    each("[data-svc]",function(b){var on=st.services.indexOf(b.dataset.svc)>=0;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
-    each("[data-prop]",function(b){var on=st.property===b.dataset.prop;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
-    $("stepSvc").classList.toggle("done",st.services.length>0);
-    $("stepProp").classList.toggle("done",!!st.property);
-    $("priceCard").hidden = st.services.length===0;
-    $("svcRows").innerHTML = st.services.map(sliderHTML).join("") +
-      (st.gcSeparate && st.services.indexOf("general")>=0 && needsFollowUp() ? '<p class="note"><button type="button" class="chip" data-act="gcInclude">Include German cockroach in general pest</button></p>' : '');
-  }
-  function warnFor(id){
-    var r=rangeOf(id), v=priceOf(id), s=svc(id);
-    if(r && v && v<r.lo) return '<div class="warn">⚠️ Below the lowest ('+money(r.lo)+'). Only with a good reason.</div>';
-    if(r && v>r.hi) return '<div class="warn">⬆️ Above the usual top ('+money(r.hi)+'). Fine for a heavy job; tell the customer why.</div>';
-    return s.thin ? '<p class="note">Thin history: check the job before quoting.</p>' : "";
-  }
-
-  function totals(){
-    var lo=0,hi=0,job=0,missing=[],ranged=0;
-    st.services.forEach(function(id){ if(included(id)) return; var r=rangeOf(id), p=priceOf(id); job+=p; if(!p) missing.push(svc(id).name); if(r){lo+=r.lo;hi+=r.hi;ranged++;} else {lo+=p;hi+=p;} });
-    var fu = needsFollowUp() ? FOLLOWUP_FEE : 0; job+=fu; lo+=fu; hi+=fu;
-    var t=travel(), add=0, fuelAdd=0;
-    if(t){ fuelAdd=Math.max(5,Math.ceil(t.fuel/5)*5); add=st.addon==="fuel"?fuelAdd:(FLAT_ADDONS.indexOf(+st.addon)>=0?+st.addon:0); }
-    return {lo:lo,hi:hi,job:job,missing:missing,ranged:ranged,t:t,add:add,fuelAdd:fuelAdd,total:job+add};
-  }
-  function fill(t,price){ return t.replace("{price}",money(price)).replace("{phone}",PHONE); }
-  function quoteText(T){
-    var isUnit = st.property==="unit", kind = isUnit ? "unit" : "house";
-    var L=[MSG.intro], hasGeneral=st.services.indexOf("general")>=0, lines=0;
-    st.services.forEach(function(id){
-      var m=MSG[id]||MSG.other, block=m[kind]||m.all, v=priceOf(id);
-      if(included(id)) return;                       // folded into the general pest block below
-      var title = id==="other" ? svc(id).name+" treatment" : block.title;
-      L.push(""); lines++;
-      L.push(title+(block.perVisit?" | "+(v?money(v):"price to confirm")+" per visit":" — "+(v?money(v):"price to confirm")));
-      var items=block.items.slice();
-      if(id==="general" && needsFollowUp() && !st.gcSeparate) items.push(MSG.german_cockroach.withGeneralItem);
-      if(items.length){ L.push(""); L.push("Your treatment includes:"); L.push(""); items.forEach(function(x){ L.push("✅ "+x); }); }
-      if(id==="german_cockroach"){ L.push(""); L.push(fill(MSG.german_cockroach.alone, v)); }
-      if(id==="general" && needsFollowUp() && !st.gcSeparate){ L.push(""); L.push(MSG.german_cockroach.withGeneral); }
-      if(m.note){ L.push(""); L.push(m.note); }
-    });
-    if(T.add>0){ L.push(""); L.push(fill(MSG.travel, T.add)); lines++; }
-    if(lines>1 && T.total>0){ L.push(""); L.push("💰 Total: "+money(T.total)+(st.services.indexOf("german_cockroach")>=0&&st.gcSeparate||(!hasGeneral&&st.services.indexOf("german_cockroach")>=0)?" (first visit)":"")); }
-    L.push(""); L.push(MSG.rating[kind]);
-    L.push(""); L.push(MSG.cta[kind]);
-    L.push(""); L.push(fill(MSG.signoff,0));
-    return L.join("\n");
-  }
-  var msgMode="quote", msgEdited=false, msgLast="";
-  function currentMsg(){ return msgMode==="reminder" ? fill(MSG.reminder,0) : quoteText(totals()); }
-  function renderMsg(force){
-    var card=$("msgCard"), ta=$("msg"); card.hidden = msgMode==="quote" && totals().job<=0;
-    each("[data-msg]",function(b){b.classList.toggle("on",b.dataset.msg===msgMode);});
-    var gen=currentMsg();
-    if(force || !msgEdited){ if(ta.value!==gen) ta.value=gen; msgEdited=false; }
-    $("msgReset").hidden = !(msgEdited && gen!==msgLast);
-    $("msgNote").textContent = msgEdited ? (gen!==msgLast ? "Prices changed since you edited." : "Edited.") : "You can edit it before sending.";
-    if(!msgEdited) msgLast=gen;
   }
 
   function renderResult(){
     var T=totals(), t=T.t, h="";
-    if(T.job>0){
-      h+='<div class="hero"><div class="t">Quote the customer</div><div class="v">'+money(T.total)+'</div>'+
-         '<div class="s">'+(st.services.length===1&&st.services[0]==="german_cockroach"?'per visit · 2 visits = '+money(T.job*2)+' · ':'')+(T.add?money(T.job)+' job + '+money(T.add)+' travel':'Job price')+(t?' · '+money(T.total-t.fuel,true)+' left after diesel':'')+'</div></div>';
+    if(!T.price){
+      h='<div class="empty">Your quote shows here</div>';
     } else {
-      h+='<div class="hero empty"><div class="v">'+(st.services.length?'Set a price for each service':'Pick the suburb and the pest')+'</div></div>';
+      h='<div class="hero"><div class="t">Quote the customer</div><div class="v">'+money(T.total)+'</div></div>'+
+        '<div class="sum"><div class="row"><span>Price</span><b>'+money(T.price)+'</b></div>'+
+        (t ? '<div class="row"><span>⛽ Fuel<span class="sub">'+Math.round(t.km)+' km '+(vehicle.returnTrip!==false?'there and back':'one way')+' · about '+mins(t.drive)+' each way</span></span>'+
+               '<span style="white-space:nowrap"><b>'+(st.fuelOn?'+'+money(t.fuel):'$0')+'</b><button type="button" class="switch '+(st.fuelOn?"on":"")+'" data-act="fuel" aria-pressed="'+st.fuelOn+'">'+(st.fuelOn?'On':'Off')+'</button></span></div>'
+           : '<div class="row"><span>⛽ Fuel<span class="sub">Add the suburb to add fuel</span></span><b>—</b></div>')+
+        '</div>';
     }
-    if(needsFollowUp()) h+='<div class="fu"><span class="ic">🔁</span><span><b>German cockroach: follow-up needed</b>'+FOLLOWUP_TEXT+(st.services.indexOf("general")>=0&&!st.gcSeparate?'. Priced as general pest only.':'.')+'</span></div>';
-    if(st.services.length && T.ranged && T.hi>T.lo){
-      var pct=Math.max(0,Math.min(100,(T.job-T.lo)/(T.hi-T.lo)*100));
-      h+='<div class="rangebar"><div class="rb"><span class="dot" style="left:'+pct+'%"></span></div>'+
-         '<div class="ends"><span>Don\'t go below<br><b>'+money(T.lo)+'</b></span><span style="text-align:right">Top of range<br><b>'+money(T.hi)+'</b></span></div></div>';
-    }
-    if(t){
-      h+='<div class="stats">'+
-        '<div class="stat"><div class="k">Distance</div><div class="v">'+Math.round(t.oneWayKm)+' km</div><div class="s">each way</div></div>'+
-        '<div class="stat"><div class="k">Drive</div><div class="v">'+mins(t.drive)+'</div><div class="s">'+mins(t.peak)+' peak</div></div>'+
-        '<div class="stat"><div class="k">Diesel</div><div class="v">'+money(t.fuel)+'</div><div class="s">'+money(t.fuelLo)+'–'+money(t.fuelHi)+'</div></div></div>';
-    }
-    if(t && T.job>0){
-      var far=t.oneWayKm>SUGGEST_ADDON_KM;
-      var opts=[["none","No add-on"],["fuel","Fuel +"+money(T.fuelAdd)]].concat(FLAT_ADDONS.map(function(a){return [String(a),"+"+money(a)];}));
-      h+='<div class="addon"><span class="lbl" style="margin-top:4px">'+(far?'Far job: add travel?':'Add travel?')+'</span><div class="chips">'+
-        opts.map(function(o){return '<button type="button" class="chip '+(st.addon===o[0]?"on":"")+'" data-addon="'+o[0]+'">'+o[1]+(far&&o[0]==="fuel"?'<span class="tag">TIP</span>':'')+'</button>';}).join("")+'</div></div>';
-    }
-    if(st.services.length){
-      h+='<div class="rows">'+st.services.map(function(id){var v=priceOf(id), z=zoneOf(id,v);
-        if(included(id)) return '<div class="row"><span>'+svc(id).ic+' '+esc(svc(id).name)+'<span class="sub">With general pest</span></span><b>Included</b></div>';
-        return '<div class="row"><span>'+svc(id).ic+' '+esc(svc(id).name)+(z.name?'<span class="sub">'+z.name+'</span>':'')+'</span><b>'+(v?money(v):'—')+'</b></div>';}).join("")+
-        (needsFollowUp()?'<div class="row"><span>🔁 '+FOLLOWUP_TEXT+'<span class="sub">Book it before you leave</span></span><b>'+(FOLLOWUP_FEE?money(FOLLOWUP_FEE):'Included')+'</b></div>':'')+
-        (T.add?'<div class="row"><span>🚐 Travel</span><b>'+money(T.add)+'</b></div>':'')+
-        (t?'<div class="row"><span>⛽ Diesel '+(vehicle.returnTrip!==false?'there and back':'one way')+'<span class="sub">'+Math.round(t.km)+' km at '+t.lp+' L/100 · $'+t.dp.toFixed(2)+'/L</span></span><b>−'+money(t.fuel,true)+'</b></div>':'')+'</div>';
-    }
-    if(T.job>0){
-      h+='<button type="button" class="chip" data-act="toMsg" style="width:100%;margin-top:12px;font-weight:700">✉ Send this quote to the customer ↓</button>';
-    }
-    if(T.missing.length) h+='<p class="note">Type a price for: '+esc(T.missing.join(", "))+'.</p>';
-    if(t) h+='<p class="note">Distance: straight line to the suburb centre +30% for roads. Drive time is a guide, not a GPS route.</p>';
     $("out").innerHTML=h;
-    renderMsg();
-
-    $("barL").innerHTML = '<b>'+(st.picked?'📍 '+esc(st.picked[0])+(t?' · '+Math.round(t.oneWayKm)+' km · '+mins(t.drive):''):'No suburb yet')+'</b>'+
-      (T.ranged?'Range '+money(T.lo)+(T.hi!==T.lo?'–'+money(T.hi):''):(st.services.length?'':'Tap the pest'))+(t?' · ⛽ '+money(t.fuel):'');
+    $("barL").innerHTML='<b>'+(prop()?esc(prop().name):'Tap the property')+'</b>'+
+      (st.picked?'📍 '+esc(st.picked[0])+(T.fuel?' · +'+money(T.fuel)+' fuel':''):'No suburb yet');
     $("barBtn").innerHTML='<small>QUOTE</small>'+(T.total?money(T.total):'$—');
+    renderMsg();
   }
 
-  function render(){ renderPlace(); renderServices(); renderResult(); renderCar(); }
+  /* ---------- message ---------- */
+  function fill(s,v){ return s.replace(/\{price\}/g,money(v)).replace("{phone}",PHONE); }
+  function quoteText(){
+    var T=totals(), kind=st.property==="unit"?"unit":"house", m=MSG[st.kind], b=m[kind], L=[MSG.intro,""];
+    L.push(fill(b.title,T.total)); L.push(""); L.push("Your treatment includes:"); L.push("");
+    b.items.forEach(function(x){L.push("✅ "+x);});
+    if(m.note){ L.push(""); L.push(fill(m.note,T.total)); }
+    L.push(""); L.push(MSG.rating[kind]); L.push(""); L.push(MSG.cta[kind]); L.push(""); L.push(fill(MSG.signoff,0));
+    return L.join("\n");
+  }
+  var msgMode="quote", msgEdited=false, msgLast="";
+  function renderMsg(force){
+    var ta=$("msg"), card=$("msgCard"); card.hidden = !totals().total;
+    if(card.hidden) return;
+    each("[data-msg]",function(b){b.classList.toggle("on",b.dataset.msg===msgMode);});
+    var gen = msgMode==="reminder" ? fill(MSG.reminder,0) : quoteText();
+    if(force || !msgEdited){ if(ta.value!==gen) ta.value=gen; msgEdited=false; }
+    $("msgReset").hidden = !(msgEdited && gen!==msgLast);
+    $("msgNote").textContent = msgEdited ? (gen!==msgLast?"Price changed since you edited.":"Edited.") : "You can edit it before sending.";
+    if(!msgEdited) msgLast=gen;
+  }
+
+  function renderCar(){
+    $("lpOpts").innerHTML=[10,11,12].map(function(l){return '<button type="button" class="opt '+(Number(vehicle.litresPer100)===l?"on":"")+'" data-lp="'+l+'">'+l+' L<small>'+(l===10?'motorway':l===11?'mixed':'traffic')+'</small></button>';}).join("");
+    if(document.activeElement!==$("diesel")) $("diesel").value=vehicle.dieselPerLitre;
+    $("returnTrip").checked=vehicle.returnTrip!==false;
+  }
+  function render(){ renderProps(); renderPlace(); renderPrice(); renderResult(); renderCar(); }
   function toast(m){ var el=$("toast"); el.textContent=m; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(function(){el.classList.remove("show");},2200); }
   function pick(p){
     st.picked=p; st.postcode=p[1]; st.suburb="";
@@ -621,92 +420,66 @@
     if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
     render();
   }
-  function saveCar(){ store.set("vehicle3",vehicle); }
+  function setPrice(v){ if(!prop()) return; st.price=Math.max(0,v); updatePrice(); }
+  function saveCar(){ store.set("vehicle5",vehicle); }
 
   /* ---------- events ---------- */
-  document.addEventListener("click", function(e){
+  document.addEventListener("click",function(e){
     var b=e.target.closest("button"); if(!b) return; var d=b.dataset;
-    if(d.svc){
-      var i=st.services.indexOf(d.svc);
-      if(i>=0){ st.services.splice(i,1); delete st.price[d.svc]; if(d.svc==="german_cockroach") st.gcSeparate=false; } else st.services.push(d.svc);
-      render();
-    } else if(d.prop){
-      st.property = st.property===d.prop ? null : d.prop;
-      if(st.property && st.services.indexOf("general")<0) st.services.unshift("general");
-      delete st.price.general; render();
-    } else if(d.lv){ st.price[d.for]=String(rangeOf(d.for)[d.lv]); updateSvc(d.for);
-    } else if(d.step){ st.price[d.for]=String(Math.max(0,priceOf(d.for)+Number(d.step))); updateSvc(d.for);
-    } else if(d.act==="gcSeparate"){ st.gcSeparate=true; delete st.price.german_cockroach; render();
-    } else if(d.act==="gcInclude"){ st.gcSeparate=false; render();
-    } else if(d.addon){ st.addon=d.addon; renderResult();
-    } else if(d.place){ pick(PLACES[+d.place]);
-    } else if(d.origin){
-      if(d.origin==="base"){ origin.mode="base"; render(); }
-      else locate(function(lat,lng){ var n=nearest(lat,lng); origin={mode:"here",here:{lat:lat,lng:lng,name:n?n[0]:"your location"}}; toast("Measuring from "+origin.here.name); render(); });
-    } else if(d.lp){ vehicle.litresPer100=Number(d.lp); saveCar(); render();
-    } else if(d.act==="jobHere"){ locate(function(lat,lng){ var n=nearest(lat,lng); if(n){ pick(n); toast("Job set to "+n[0]); } else toast("Outside the suburb list. Type the postcode."); });
-    } else if(d.act==="clearPlace"){ st.picked=null; st.postcode=""; st.suburb=""; render(); $("post").focus();
-    } else if(d.act==="toQuote"){ $("quoteCard").scrollIntoView({behavior:"smooth",block:"start"});
-    } else if(d.act==="copy"){
+    if(d.prop){ st.property=d.prop; st.price=null; render(); }
+    else if(d.kind){ st.kind=d.kind; renderProps(); renderMsg(); }
+    else if(d.nudge){ setPrice(price()+Number(d.nudge)); }
+    else if(d.act==="toBase"){ st.price=null; updatePrice(); }
+    else if(d.act==="fuel"){ st.fuelOn=!st.fuelOn; renderResult(); }
+    else if(d.place){ pick(PLACES[+d.place]); }
+    else if(d.lp){ vehicle.litresPer100=Number(d.lp); saveCar(); render(); }
+    else if(d.act==="jobHere"){
+      if(!navigator.geolocation){ toast("Location isn't available here"); return; }
+      toast("Finding you…");
+      navigator.geolocation.getCurrentPosition(function(pos){ var n=nearest(pos.coords.latitude,pos.coords.longitude); if(n){pick(n);toast("Job set to "+n[0]);} else toast("Outside the suburb list. Type the postcode."); },
+        function(err){ toast(err.code===1?"Location is off: allow it for Safari":"No GPS fix. Type the postcode."); },{timeout:10000,maximumAge:120000});
+    }
+    else if(d.act==="clearPlace"){ st.picked=null; st.postcode=""; st.suburb=""; render(); $("post").focus(); }
+    else if(d.act==="toQuote"){ $("quoteCard").scrollIntoView({behavior:"smooth",block:"center"}); }
+    else if(d.msg){ msgMode=d.msg; msgEdited=false; renderMsg(true); }
+    else if(d.act==="msgReset"){ msgEdited=false; renderMsg(true); }
+    else if(d.act==="copy"){
       var txt=$("msg").value;
       (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){toast("Message copied");},function(){
-        var ta=$("msg"); ta.select(); try{document.execCommand("copy");toast("Message copied");}catch(x){toast("Couldn't copy");} });
-    } else if(d.act==="sms"){ location.href="sms:?&body="+encodeURIComponent($("msg").value);
-    } else if(d.act==="wa"){ window.open("https://wa.me/?text="+encodeURIComponent($("msg").value),"_blank");
-    } else if(d.msg){ msgMode=d.msg; msgEdited=false; renderMsg(true);
-    } else if(d.act==="msgReset"){ msgEdited=false; renderMsg(true);
-    } else if(d.act==="toMsg"){ $("msgCard").scrollIntoView({behavior:"smooth",block:"start"});
-    } else if(b.id==="resetAll"){ st=fresh(); msgMode="quote"; msgEdited=false; render(); window.scrollTo({top:0,behavior:"smooth"});
-    } else if(b.id==="resetCar"){ vehicle=Object.assign({},VEHICLE_DEFAULTS); origin={mode:"base",here:null}; saveCar(); $("diesel").value=vehicle.dieselPerLitre; render(); }
+        $("msg").select(); try{document.execCommand("copy");toast("Message copied");}catch(x){toast("Couldn't copy");} });
+    }
+    else if(d.act==="sms"){ location.href="sms:?&body="+encodeURIComponent($("msg").value); }
+    else if(d.act==="wa"){ window.open("https://wa.me/?text="+encodeURIComponent($("msg").value),"_blank"); }
+    else if(b.id==="resetAll"){ st=fresh(); msgMode="quote"; msgEdited=false; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+    else if(b.id==="resetCar"){ vehicle=Object.assign({},VEHICLE_DEFAULTS); saveCar(); $("diesel").value=vehicle.dieselPerLitre; render(); }
   });
 
-  document.addEventListener("input", function(e){
-    var el=e.target, d=el.dataset||{};
-    if(d.slide){
-      var r=rangeOf(d.slide), v=Number(el.value);
-      // snap to $5, but let the ends land exactly on the range ends
-      var snapped = v>=r.hi-2 ? r.hi : v<=r.lo+2 ? r.lo : Math.round(v/STEP)*STEP;
-      st.price[d.slide]=String(snapped); updateSvc(d.slide,true);
-    } else if(el.id==="post"){
-      var dg=el.value.replace(/\D/g,"").slice(0,4); el.value=dg;
-      st.postcode=dg; st.suburb=""; st.picked=null;
+  document.addEventListener("input",function(e){
+    var el=e.target;
+    if(el.id==="range"){ setPrice(Number(el.value)); }
+    else if(el.id==="post"){
+      var dg=el.value.replace(/\D/g,"").slice(0,4); el.value=dg; st.postcode=dg; st.suburb=""; st.picked=null;
       if(dg.length===4){ var hits=byPostcode(dg); if(hits.length===1){ pick(hits[0]); return; } }
       renderPlace(); renderResult();
-    } else if(el.id==="sub"){ st.suburb=el.value; st.postcode=""; renderPlace();
-    } else if(d.price){
-      var v2=el.value.replace(/\D/g,""); if(v2!==el.value) el.value=v2;
-      st.price[d.price]=v2; updateSvc(d.price);
-    } else if(el.id==="msg"){ msgEdited=true; renderMsg();
-    } else if(el.id==="diesel"){
-      var dv=el.value.replace(/[^0-9.]/g,""); if(dv!==el.value) el.value=dv;
-      vehicle.dieselPerLitre=dv; saveCar(); renderPlace(); renderResult();
     }
+    else if(el.id==="sub"){ st.suburb=el.value; st.postcode=""; renderPlace(); }
+    else if(el.id==="msg"){ msgEdited=true; renderMsg(); }
+    else if(el.id==="diesel"){ var dv=el.value.replace(/[^0-9.]/g,""); if(dv!==el.value) el.value=dv; vehicle.dieselPerLitre=dv; saveCar(); renderPlace(); renderResult(); }
   });
-  // light buzz on Android when crossing Low/Medium/High (iPhone Safari ignores this)
-  var lastZone={};
-  document.addEventListener("input",function(e){ var d=e.target.dataset; if(d&&d.slide){ var z=zoneOf(d.slide,priceOf(d.slide)).k; if(lastZone[d.slide]&&lastZone[d.slide]!==z&&navigator.vibrate) navigator.vibrate(8); lastZone[d.slide]=z; } });
-  // Own drag handling for the price sliders: drag or tap anywhere on the bar.
-  // (iPhone Safari's built-in slider only moves when you grab the round handle exactly.)
+  $("returnTrip").addEventListener("change",function(){ vehicle.returnTrip=this.checked; saveCar(); renderPlace(); renderResult(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Enter" && e.target.id==="sub"){ var m=bySuburb(st.suburb); if(m.length) pick(m[0]); } });
+
+  // Slider: drag or tap anywhere on the bar (iPhone's built-in slider only moves from the handle).
   var drag=null;
   function slideTo(x){
-    var r=drag.inp.getBoundingClientRect(), thumb=40;
-    var f=Math.max(0,Math.min(1,(x-r.left-thumb/2)/(r.width-thumb)));
-    var lo=+drag.inp.min, hi=+drag.inp.max;
-    drag.inp.value=String(Math.round(lo+f*(hi-lo)));
-    drag.inp.dispatchEvent(new Event("input",{bubbles:true}));
+    var r=$("range"), b=r.getBoundingClientRect(), thumb=44;
+    var f=Math.max(0,Math.min(1,(x-b.left-thumb/2)/(b.width-thumb)));
+    var lo=+r.min, hi=+r.max, v=Math.round((lo+f*(hi-lo))/STEP)*STEP;
+    if(v!==price()) setPrice(v);
   }
-  document.addEventListener("pointerdown",function(e){
-    var box=e.target.closest(".slider"); if(!box) return;
-    var inp=box.querySelector("input[type=range]"); if(!inp) return;
-    drag={inp:inp,id:e.pointerId,box:box};
-    try{box.setPointerCapture(e.pointerId);}catch(x){}
-    slideTo(e.clientX);
-  });
-  document.addEventListener("pointermove",function(e){ if(drag && e.pointerId===drag.id){ e.preventDefault(); slideTo(e.clientX); } },{passive:false});
-  ["pointerup","pointercancel","lostpointercapture"].forEach(function(t){ document.addEventListener(t,function(e){ if(drag && e.pointerId===drag.id) drag=null; }); });
-
-  $("returnTrip").addEventListener("change",function(){ vehicle.returnTrip=this.checked; saveCar(); renderResult(); });
-  document.addEventListener("keydown",function(e){ if(e.key==="Enter" && e.target.id==="sub"){ var m=bySuburb(st.suburb); if(m.length) pick(m[0]); } });
+  document.addEventListener("pointerdown",function(e){ if(!e.target.closest("#slider")) return; drag=e.pointerId; try{$("slider").setPointerCapture(e.pointerId);}catch(x){} slideTo(e.clientX); });
+  document.addEventListener("pointermove",function(e){ if(drag===e.pointerId){ e.preventDefault(); slideTo(e.clientX); } },{passive:false});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(function(t){ document.addEventListener(t,function(e){ if(drag===e.pointerId) drag=null; }); });
 
   render();
 })();
