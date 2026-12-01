@@ -216,12 +216,12 @@
     {id:"single", ic:"🏠", name:"Single storey", also:"Villa · Townhouse"},
     {id:"double", ic:"🏘️", name:"Double storey", also:""}
   ];
-  // Job types and their BASE RATE for each property.
+  // Job types and their BASE RATE for each property. visits:2 = needs 2 treatments, each charged at the price.
   var KINDS = [
     {id:"general", ic:"🏠", name:"General pest",     price:{unit:150, single:250, double:300}},
-    {id:"german",  ic:"🪳", name:"German cockroach", price:{unit:150, single:250, double:300}},
+    {id:"german",  ic:"🪳", name:"German cockroach", price:{unit:150, single:250, double:300}, visits:2},
     {id:"rodents", ic:"🐀", name:"Rodents",          price:{unit:150, single:199, double:250}},
-    {id:"flea",    ic:"🐾", name:"Fleas",            price:{unit:150, single:150, double:150}},
+    {id:"flea",    ic:"🐾", name:"Fleas",            price:{unit:150, single:250, double:300}, visits:2},
     {id:"eol",     ic:"🔑", name:"End of lease",     price:{unit:150, single:150, double:150}}
   ];
   // The slider goes from base - DOWN to base + UP.
@@ -285,15 +285,15 @@
       note: "Activity usually drops within 1–2 weeks as the bait takes effect."
     },
     flea: {
-      house: { title:"Flea Treatment — {price}", items:[
+      house: { title:"Flea Treatment – House | {price} per visit", items:[
         "Full inside flea treatment – carpets, rugs, floorboards, skirting boards & bedrooms",
         "Pet sleeping areas treated",
         "Outside treatment – lawns, gardens, under decks & pet areas"]},
-      unit: { title:"Flea Treatment — {price}", items:[
+      unit: { title:"Flea Treatment – Unit | {price} per visit", items:[
         "Full inside flea treatment – carpets, rugs, floorboards, skirting boards & bedrooms",
         "Pet sleeping areas treated",
         "Balcony treated where applicable"]},
-      note: "📋 Tip: please vacuum the carpets before we arrive, and treat your pets for fleas at the same time for the best result."
+      note: "⚠️ Important: Fleas require 2 treatments, approximately 10–14 days apart, to catch newly hatched fleas and break their breeding cycle. Each treatment is charged separately at {price}.\n\n📋 Tip: please vacuum the carpets before we arrive, and treat your pets for fleas at the same time for the best result."
     },
     rating: { house:"⭐ We’re one of Sydney’s highest-rated pest control companies, so you can book with confidence.", unit:"⭐ One of Sydney’s highest-rated pest control companies!" },
     cta: { house:"If you’d like to go ahead, just reply with your preferred day and I can check availability for you.", unit:"If you’d like to go ahead, just reply with your preferred day and we’ll check availability for you." },
@@ -404,7 +404,8 @@
     if(!T.price){
       h='<div class="empty">Your quote shows here</div>';
     } else {
-      h='<div class="hero"><div class="t">Quote the customer</div><div class="v">'+money(T.total)+'</div></div>'+
+      h='<div class="hero"><div class="t">Quote the customer'+(kind().visits?' · per visit':'')+'</div><div class="v">'+money(T.total)+'</div>'+
+        (kind().visits?'<div style="font-size:15px;font-weight:600;opacity:.95">2 treatments needed · '+money(T.total*2)+' for both</div>':'')+'</div>'+
         '<div class="sum"><div class="row"><span>Price</span><b>'+money(T.price)+'</b></div>'+
         (t ? '<div class="row"><span>⛽ Fuel<span class="sub">'+Math.round(t.km)+' km '+(vehicle.returnTrip!==false?'there and back':'one way')+' · about '+mins(t.drive)+' each way</span></span>'+
                '<span style="white-space:nowrap"><b>'+(st.fuelOn?'+'+money(t.fuel):'$0')+'</b><button type="button" class="switch '+(st.fuelOn?"on":"")+'" data-act="fuel" aria-pressed="'+st.fuelOn+'">'+(st.fuelOn?'On':'Off')+'</button></span></div>'

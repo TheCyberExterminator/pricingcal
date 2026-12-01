@@ -12,8 +12,10 @@ It's built to be used with one thumb, for example on a call. Made for iPhone 13 
    | General pest | $150 | $250 | $300 |
    | German cockroach | $150 | $250 | $300 |
    | Rodents | $150 | $199 | $250 |
-   | Fleas | $150 | $150 | $150 |
+   | Fleas | $150 | $250 | $300 |
    | End of lease | $150 | $150 | $150 |
+
+   German cockroach and fleas need 2 treatments. Their prices are per visit, and the quote shows the total for both.
 2. **Suburb:** type the postcode, tap **📍 I'm at the job**, or tap a recent suburb. Fuel is **added automatically**: Potts Hill to the suburb and back, rounded up to the next $5. A switch turns it off.
 3. **Price:** one slider. Drag left to go lower (amber) or right to go higher (blue), from base −$50 to base +$100. **−$5 / +$5** buttons fine-tune, and **Back to base** resets.
 4. **Quote the customer** shows the price plus fuel. It's also pinned at the bottom of the screen.
